@@ -142,7 +142,7 @@ function createNineRouterTenantRoutes() {
         try {
             const tenantId = normalizeTenantId(req.dashboardUser?.userId);
             const upstreamPath = `/api/${String(req.params[0] || '').replace(/^\/+/, '')}`;
-            if (!isAllowedManagementPath(upstreamPath)) {
+            if (!isAllowedManagementPath(upstreamPath, req.method)) {
                 return res.status(404).json({ error: '9Router endpoint is not available' });
             }
 
@@ -169,6 +169,27 @@ function createNineRouterTenantRoutes() {
                 }
             }
 
+            const settingKeys = new Set(['comboStrategy', 'comboStickyRoundRobinLimit', 'comboStrategies']);
+            if (Buffer.byteLength(JSON.stringify(req.body || {})) > BODY_LIMIT_BYTES) {
+                return res.status(413).json({ code: 'BODY_TOO_LARGE' });
+            }
+            if (upstreamPath === '/api/settings' && req.method === 'PATCH') {
+                if (!req.body || Array.isArray(req.body) || Object.keys(req.body).some(key => !settingKeys.has(key))) {
+                    return res.status(400).json({ code: 'SETTING_NOT_ALLOWED' });
+                }
+                const strategies = new Set(['fallback', 'round-robin']);
+                const body = req.body;
+                if ((body.comboStrategy !== undefined && !strategies.has(body.comboStrategy))
+                    || (body.comboStickyRoundRobinLimit !== undefined && (!Number.isSafeInteger(body.comboStickyRoundRobinLimit) || body.comboStickyRoundRobinLimit < 1 || body.comboStickyRoundRobinLimit > 1000))
+                    || (body.comboStrategies !== undefined && (!body.comboStrategies || typeof body.comboStrategies !== 'object' || Array.isArray(body.comboStrategies)
+                        || Object.entries(body.comboStrategies).some(([name, value]) => !/^[a-zA-Z0-9_.-]{1,128}$/.test(name)
+                            || ['__proto__', 'constructor', 'prototype'].includes(name)
+                            || !value || typeof value !== 'object' || Array.isArray(value)
+                            || Object.keys(value).some(key => key !== 'fallbackStrategy') || !strategies.has(value.fallbackStrategy))))) {
+                    return res.status(400).json({ code: 'SETTING_INVALID' });
+                }
+            }
+
             const response = await requestForTenant({
                 tenantId,
                 method: req.method,
@@ -183,7 +204,10 @@ function createNineRouterTenantRoutes() {
             const headers = sanitizeProxyHeaders(response.headers);
             for (const [name, value] of Object.entries(headers)) res.setHeader(name, value);
             res.setHeader('Cache-Control', headers['cache-control'] || 'no-store');
-            return res.status(response.status).json(response.data);
+            const payload = upstreamPath === '/api/settings'
+                ? Object.fromEntries(Object.entries(response.data || {}).filter(([key]) => settingKeys.has(key)))
+                : response.data;
+            return res.status(response.status).json(payload);
         } catch (error) {
             const safe = safeErrorPayload(error);
             log.warn(`Tenant management request failed: ${error?.code || error?.response?.status || 'unknown'}`);

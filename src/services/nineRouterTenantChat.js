@@ -47,7 +47,19 @@ function createTenantDiscoveryConnection(options = {}) {
 
 async function discoverTenantModels({ userId, signal, connection } = {}) {
     const identity = canonicalTenantIdentity(userId);
-    const discovery = await (connection || createTenantDiscoveryConnection()).discover(identity, { signal });
+    const { discoverSharedModels } = require('./nineRouterSharedEndpoint');
+    const [privateResult, sharedResult] = await Promise.allSettled([
+        Promise.resolve().then(() => (connection || createTenantDiscoveryConnection()).discover(identity, { signal })),
+        discoverSharedModels({ userId: identity.userId, signal })
+    ]);
+    const personal = privateResult.status === 'fulfilled' ? privateResult.value : null;
+    const shared = sharedResult.status === 'fulfilled' ? sharedResult.value : null;
+    if (!personal && !shared?.models.length) throw privateResult.reason;
+    const discovery = {
+        provider: personal?.provider || { id: '9router', label: '9Router' },
+        models: [...(personal?.models || []).map(item => ({ ...item, source: 'private' })), ...(shared?.models || [])],
+        upstreams: [...(personal?.upstreams || []), ...(shared?.upstreams || [])]
+    };
     return {
         ...discovery,
         identity,
@@ -118,8 +130,13 @@ async function completeTenantChat({
 } = {}) {
     const discovery = await discoverTenantModels({ userId, signal, connection });
     const selectedModel = selectTenantModel(discovery, model);
+    if (selectedModel.startsWith('shared::')) {
+        return require('./nineRouterSharedEndpoint').streamSharedChat({
+            ...discovery.identity, model: selectedModel, messages, requestId
+        }, { signal, onEvent });
+    }
     const activeOrchestrator = orchestrator
-        || getDefaultOrchestrator(discovery.modelIds, orchestratorOptions);
+        || getDefaultOrchestrator(discovery.modelIds.filter(id => !id.startsWith('shared::')), orchestratorOptions);
     const stableRequestId = String(requestId || crypto.randomUUID());
 
     const result = await activeOrchestrator.streamChat({

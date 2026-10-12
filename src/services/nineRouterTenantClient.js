@@ -120,9 +120,30 @@ function createTenantHeaders({ tenantId, method, path, body }) {
     };
 }
 
-function isAllowedManagementPath(path) {
+function isAllowedManagementPath(path, method = 'GET') {
     const normalized = normalizePath(path);
-    return ALLOWED_MANAGEMENT_PATHS.some(pattern => pattern.test(normalized));
+    if (!ALLOWED_MANAGEMENT_PATHS.some(pattern => pattern.test(normalized))) return false;
+    const verb = String(method).toUpperCase();
+    const rules = [
+        [/^\/api\/settings$/, ['GET', 'PATCH']],
+        [/^\/api\/providers\/(catalog|client)$/, ['GET']],
+        [/^\/api\/(providers\/(validate|test-batch)|provider-nodes\/validate)$/, ['POST']],
+        [/^\/api\/(providers\/oauth|oauth\/[^/]+)\/(authorize|device-code|poll-status)$/, ['GET']],
+        [/^\/api\/oauth\/[^/]+\/redirect-authorize$/, ['POST']],
+        [/^\/api\/(providers\/oauth|oauth\/[^/]+)\/[^/]+$/, ['POST']],
+        [/^\/api\/providers\/[^/]+\/models$/, ['GET']],
+        [/^\/api\/providers\/[^/]+\/test(-models)?$/, ['POST']],
+        [/^\/api\/(providers|provider-nodes|combos)$/, ['GET', 'POST']],
+        [/^\/api\/(providers|provider-nodes|combos)\/[^/]+$/, ['GET', 'PUT', 'DELETE']],
+        [/^\/api\/usage\/[^/]+\/codex-reset-credits$/, ['POST']],
+        [/^\/api\/usage(?:\/[^/]+)?$/, ['GET']],
+        [/^\/api\/models$/, ['GET', 'PUT']],
+        [/^\/api\/models\/alias$/, ['GET', 'PUT', 'DELETE']],
+        [/^\/api\/models\/(custom|disabled)$/, ['GET', 'POST', 'DELETE']],
+        [/^\/api\/models\/availability$/, ['GET', 'POST']],
+        [/^\/api\/models\/test$/, ['POST']]
+    ];
+    return rules.find(([pattern]) => pattern.test(normalized))?.[1].includes(verb) || false;
 }
 
 async function requestForTenant({
@@ -137,7 +158,7 @@ async function requestForTenant({
     management = false
 }) {
     const normalizedPath = normalizePath(path);
-    if (management && !isAllowedManagementPath(normalizedPath)) {
+    if (management && !isAllowedManagementPath(normalizedPath, method)) {
         const error = new Error('9Router management endpoint is not allowed');
         error.code = 'ENDPOINT_NOT_ALLOWED';
         throw error;
@@ -155,7 +176,7 @@ async function requestForTenant({
         responseType,
         timeout: timeoutMs,
         maxRedirects: 0,
-        validateStatus: status => status >= 200 && status < 400,
+        validateStatus: status => status >= 200 && status < 300,
         headers: {
             ...createTenantHeaders({
                 tenantId,
@@ -171,7 +192,7 @@ async function requestForTenant({
 
 function sanitizeProxyHeaders(headers = {}) {
     const allowed = {};
-    for (const name of ['content-type', 'cache-control', 'retry-after', 'location']) {
+    for (const name of ['content-type', 'retry-after']) {
         if (headers[name]) allowed[name] = headers[name];
     }
     return allowed;

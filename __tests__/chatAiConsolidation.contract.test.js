@@ -3,6 +3,7 @@ const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..');
 const read = relativePath => fs.readFileSync(path.join(ROOT, relativePath), 'utf8');
+const readSettings = () => ['NineRouterSettings.jsx', ...['shared', 'Providers', 'Combos', 'EndpointInfo', 'Usage', 'Quota', 'PoolModels'].map(name => `nineRouter/${name}.jsx`)].map(file => read(`dashboard/xBot/src/components/chat/${file}`)).join('\n');
 
 const removedFiles = [
     'dashboard/xBot/src/pages/user/AiTraderPage.jsx',
@@ -169,7 +170,7 @@ describe('legacy AI and copy surfaces are retired', () => {
         const tenantChatRoutes = read('src/server/chatRoutes.js');
         expect(tenantChatRoutes).toMatch(/createTenantHeaders/);
         expect(tenantChatRoutes).toMatch(/const tenantId = normalizeTenantId\(userId\)/);
-        expect(tenantChatRoutes).toMatch(/\{\s*tenantId,\s*userId:\s*tenantId\s*\}/);
+        expect(tenantChatRoutes).toMatch(/discoverTenantModels\(\{\s*userId:\s*tenantId,/);
         expect(tenantChatRoutes).not.toMatch(/req\.(?:body|query|headers)[^\n]*tenantId/);
         expect(tenantChatRoutes).not.toMatch(/nineRouterRuntime\.recordUsage/);
         const readinessRoute = apiServer.slice(apiServer.indexOf("app.get('/readyz'"), apiServer.indexOf("app.get('/metrics'"));
@@ -239,7 +240,7 @@ describe('legacy AI and copy surfaces are retired', () => {
 
     test('dashboard and management gateway never expose raw 9Router errors', () => {
         const chatPage = read('dashboard/xBot/src/pages/user/ChatPage.jsx');
-        const settings = read('dashboard/xBot/src/components/chat/NineRouterSettings.jsx');
+        const settings = readSettings();
         const tenantRoutes = read('src/server/nineRouterTenantRoutes.js');
 
         expect(chatPage).not.toMatch(/sanitized\.substring|Please contact the xBot administrator/);
@@ -283,7 +284,7 @@ describe('legacy AI and copy surfaces are retired', () => {
     });
 
     test('combo members are authoritative discovered model IDs, not provider connection IDs', () => {
-        const settings = read('dashboard/xBot/src/components/chat/NineRouterSettings.jsx');
+        const settings = readSettings();
         expect(settings).toContain("api.request('/ai/models'");
         expect(settings).toMatch(/models:\s*selected/);
         expect(settings).toMatch(/modelOptions\.map\(model/);
@@ -291,7 +292,7 @@ describe('legacy AI and copy surfaces are retired', () => {
     });
 
     test('Chat AI can add and test a tenant-scoped OpenAI-compatible endpoint through existing 9Router APIs', () => {
-        const settings = read('dashboard/xBot/src/components/chat/NineRouterSettings.jsx');
+        const settings = readSettings();
         const tenantClient = read('src/services/nineRouterTenantClient.js');
 
         expect(settings).toContain("api9r('/provider-nodes/validate'");
@@ -306,7 +307,7 @@ describe('legacy AI and copy surfaces are retired', () => {
     });
 
     test('Chat AI exposes authoritative tenant-scoped device login without persisting OAuth credentials in the browser', () => {
-        const settings = read('dashboard/xBot/src/components/chat/NineRouterSettings.jsx');
+        const settings = readSettings();
         const catalogRoute = read('services/nine-router-sidecar/src/app/api/providers/catalog/route.js');
         const tenantClient = read('src/services/nineRouterTenantClient.js');
 
@@ -334,7 +335,7 @@ describe('legacy AI and copy surfaces are retired', () => {
 
     test('Chat AI explains limited models and provides a direct provider connection flow', () => {
         const chatPage = read('dashboard/xBot/src/pages/user/ChatPage.jsx');
-        const settings = read('dashboard/xBot/src/components/chat/NineRouterSettings.jsx');
+        const settings = readSettings();
         const providerIcon = read('dashboard/xBot/src/components/chat/providerIcon.js');
 
         expect(chatPage).toMatch(/modelOptions\.length\s*<\s*5/);
@@ -360,7 +361,7 @@ describe('legacy AI and copy surfaces are retired', () => {
 
     test('dashboard exposes the high-impact upstream 9Router UX affordances', () => {
         const chatPage = read('dashboard/xBot/src/pages/user/ChatPage.jsx');
-        const settings = read('dashboard/xBot/src/components/chat/NineRouterSettings.jsx');
+        const settings = readSettings();
         const tenantClient = read('src/services/nineRouterTenantClient.js');
         const i18n = read('dashboard/xBot/src/i18n/index.js');
 

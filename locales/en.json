@@ -2300,5 +2300,7 @@
   "ai_api_add_prompt_9router": "Configure 9Router in Chat AI settings.",
   "ai_api_add_placeholder_9router": "",
   "ai_api_get_key_9router": "Open Chat AI settings",
-  "ai_api_usecases_9router": "9Router discovers models and routes requests using your isolated tenant configuration."
+  "ai_api_usecases_9router": "9Router discovers models and routes requests using your isolated tenant configuration.",
+  "ai_source_shared": "Shared pool",
+  "ai_source_private": "Private"
 }

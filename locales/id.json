@@ -2173,5 +2173,7 @@
   "ai_api_add_prompt_9router": "Konfigurasikan 9Router di pengaturan Chat AI.",
   "ai_api_add_placeholder_9router": "",
   "ai_api_get_key_9router": "Buka pengaturan Chat AI",
-  "ai_api_usecases_9router": "9Router menemukan model dan merutekan permintaan menggunakan konfigurasi tenant Anda yang terisolasi."
+  "ai_api_usecases_9router": "9Router menemukan model dan merutekan permintaan menggunakan konfigurasi tenant Anda yang terisolasi.",
+  "ai_source_shared": "Pool bersama",
+  "ai_source_private": "Pribadi"
 }

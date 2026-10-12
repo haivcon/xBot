@@ -10,6 +10,7 @@ const { AiConversationService } = require('../services/aiConversationService');
 const { TelegramCallbackStore } = require('../services/telegramCallbackStore');
 const { resolveAiCommandPolicy } = require('../core/aiCommandPolicy');
 const { cancelCancellableAiState } = require('../core/aiCancellableState');
+const { t_: t } = require('../../i18n');
 
 const COPY = {
   en: {
@@ -209,7 +210,8 @@ function createTelegramAiMenuHandlers({
       for (const provider of catalog.providers) {
         const count = providerCount(catalog, provider.id);
         const status = provider.connected !== true ? text(lang, 'unavailable') : provider.routable === false ? text(lang, 'needsAction') : count ? String(count) : text(lang, 'zeroModels');
-        buttons.push([{ text: buttonText(`${provider.name || provider.id} (${status})`), callback_data: issue('provider_models', msg, catalog.revision, { providerId: provider.id }) }]);
+        const source = t(lang, provider.id === 'shared' ? 'ai_source_shared' : 'ai_source_private');
+        buttons.push([{ text: buttonText(`${source} · ${provider.name || provider.id} (${status})`), callback_data: issue('provider_models', msg, catalog.revision, { providerId: provider.id }) }]);
       }
       buttons.push([{ text: `🔎 ${text(lang, 'search')}`, callback_data: issue('search', msg, catalog.revision) }, { text: `‹ ${text(lang, 'back')}`, callback_data: issue('center', msg, catalog.revision) }]);
     } else {

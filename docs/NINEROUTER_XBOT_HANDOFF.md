@@ -6,6 +6,61 @@
 
 ---
 
+## Implementation checkpoint — shared pool backend (partial)
+
+The shared pool uses `https://xlayerbot.fun/v1` with a server-only Bearer key.
+Private models continue to use the internal tenant-HMAC sidecar. No tenant 0,
+provider-key synchronization or public management proxy has been introduced.
+
+Implemented:
+- Opt-in `NINEROUTER_SHARED_*` configuration in `.env.example`; exact configured
+  HTTPS endpoint validation, no URL credentials/query/fragment, no redirects.
+- Namespaced `shared::` discovery with a 60-second shared-only catalog cache.
+- Dashboard streaming and Telegram's common tenant-chat runtime route shared
+  models to the public pool without tenant header factories.
+- Atomic SQLite daily request/token admission and per-minute buckets keyed by
+  canonical Telegram ID, shared by dashboard and Telegram. The table
+  `ai_shared_pool_usage` is created lazily and stores no chat content.
+- Provider usage settles token reservations. Missing usage, failed requests and
+  interrupted streams retain conservative input-byte + output-token charges.
+- Private providers remain first choice; the shared catalog is usable when
+  private discovery fails. An explicitly chosen private model never silently
+  falls back to the pool.
+
+Continuation implemented:
+- Authenticated, no-store `/api/dashboard/ai/pool-status`, nonfatal disabled/configuration-error
+  states, user daily quota and owner-only aggregate usage (no user identifiers).
+  `configured` deliberately does not assert upstream connectivity.
+- Settings split into `components/chat/nineRouter/` with retained provider/combo/usage/quota
+  controls and a Models & pool panel: search, private/shared groups, quota and aggregate view,
+  loading/empty/error states, new copy in all six dashboard languages.
+- Telegram `/model` provider buttons label shared/private sources using bot locale keys.
+- Private combo selection excludes shared models, which cannot execute inside the sidecar.
+- Management gateway checks methods, filters settings response and validates allowed combo
+  settings; rejects redirects and prevents upstream cache policy/Location forwarding.
+- SSE reader is cancelled on failure as well as completion; already-cancelled shared requests
+  do not reserve quota or contact upstream.
+
+Latest hardening pass:
+- Corrected OAuth `redirect-authorize` to POST to match the sidecar contract (GET rejected).
+- Recheck cancellation after shared discovery, before reserving quota.
+- Added HTTP tests for owner-only totals, authenticated quota identity despite forged query
+  parameters, nonfatal quota-store errors, valid/invalid settings and response filtering.
+- Added a real local HTTP redirect rejection test and cancellation accounting regressions.
+
+Verified locally: 11 Jest suites / 156 tests; six focused sidecar suites / 71 tests (prior run logs inspected);
+Vite production build, backend syntax checks. Build retains a >500 kB chunk warning.
+Shared endpoint/quota and provider-action tests remain ignored by the existing `.gitignore`;
+no ignore policy was changed, so source packaging must account for these local tests.
+
+Still pending: explicit private-quota fallback opt-in; full management payload/SSRF/credential
+redaction and caches/jobs isolation audit; Models editing controls; complete Telegram menu
+localization (the existing menu still selects English/Vietnamese); live browser/mobile and
+production end-to-end verification. Shared chat currently supports text streaming, not the
+dashboard's private-provider tool execution pipeline. Do not mark the full integration done.
+Authenticated production discovery/streaming has not been tested; the owner
+must supply the key securely in server environment. No real key was added.
+
 ## 1. Mục tiêu sản phẩm
 
 Tích hợp sâu 9Router vào Chat AI của XBot ở cả:

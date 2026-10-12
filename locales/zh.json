@@ -2261,5 +2261,7 @@
   "ai_api_add_prompt_9router": "请在 Chat AI 设置中配置 9Router。",
   "ai_api_add_placeholder_9router": "",
   "ai_api_get_key_9router": "打开 Chat AI 设置",
-  "ai_api_usecases_9router": "9Router 使用您隔离的租户配置发现模型并路由请求。"
+  "ai_api_usecases_9router": "9Router 使用您隔离的租户配置发现模型并路由请求。",
+  "ai_source_shared": "共享池",
+  "ai_source_private": "私人"
 }

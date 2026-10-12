@@ -107,9 +107,11 @@ function createNineRouterConnection(options = {}) {
     if (typeof fetchImpl !== 'function') {
         throw new NineRouterConnectionError('FETCH_REQUIRED', 'A fetch implementation is required');
     }
-    const baseUrl = normalizeBaseUrl(options.baseUrl || process.env.ROUTER_URL || '');
+    const baseUrl = options.sharedEndpoint === true
+        ? require('./nineRouterSharedConfig').validateSharedUrl(options.baseUrl)
+        : normalizeBaseUrl(options.baseUrl || process.env.ROUTER_URL || '');
     const serviceCredential = String(options.serviceCredential || '').trim();
-    const buildHeaders = options.buildHeaders;
+    const buildHeaders = options.sharedEndpoint === true ? undefined : options.buildHeaders;
     if (!serviceCredential && typeof buildHeaders !== 'function') {
         throw new NineRouterConnectionError('SERVICE_CREDENTIAL_REQUIRED', '9Router service credential is required', 503);
     }
@@ -135,6 +137,7 @@ function createNineRouterConnection(options = {}) {
             };
             const response = await fetchImpl(`${baseUrl}/models`, {
                 method: 'GET',
+                redirect: 'error',
                 headers,
                 signal: linked.signal
             });

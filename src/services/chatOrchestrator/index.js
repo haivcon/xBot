@@ -57,9 +57,11 @@ function parseCostOptions(maxCostValue, modelCostsValue) {
 function createChatOrchestrator(options = {}) {
     const fetchImpl = options.fetchImpl || global.fetch;
     if (typeof fetchImpl !== 'function') throw orchestrationError('CONFIG_INVALID', 'fetch is unavailable');
-    const baseUrl = assertInternalUrl(options.baseUrl, '9Router URL');
+    const baseUrl = options.sharedEndpoint === true
+        ? require('../nineRouterSharedConfig').validateSharedUrl(options.baseUrl)
+        : assertInternalUrl(options.baseUrl, '9Router URL');
     const credential = options.serviceCredential;
-    const buildHeaders = options.buildHeaders;
+    const buildHeaders = options.sharedEndpoint === true ? undefined : options.buildHeaders;
     if (!String(credential || '').trim() && typeof buildHeaders !== 'function') {
         throw orchestrationError('CONFIG_INVALID', '9Router service credential or tenant header factory is required');
     }
@@ -115,6 +117,7 @@ function createChatOrchestrator(options = {}) {
         const timer = setTimeout(() => { timedOut = true; controller.abort(); }, timeoutMs);
         const abortFromCaller = () => controller.abort();
         hooks.signal?.addEventListener('abort', abortFromCaller, { once: true });
+        if (hooks.signal?.aborted) controller.abort();
         const messages = input.messages.map(message => ({ ...message }));
         let finalText = '';
         let finalUsage = null;
@@ -146,6 +149,7 @@ function createChatOrchestrator(options = {}) {
                 };
                 const response = await fetchImpl(`${baseUrl}/chat/completions`, {
                     method: 'POST',
+                    redirect: 'error',
                     headers,
                     body: requestBody,
                     signal: controller.signal

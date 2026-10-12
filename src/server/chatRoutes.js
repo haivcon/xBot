@@ -261,6 +261,23 @@ function createChatRoutes() {
 
     router.post('/chat', (_req, res) => res.status(405).json({ error: 'Use the streaming Chat AI endpoint' }));
 
+    router.get('/pool-status', async (req, res) => {
+        if (!req.dashboardUser?.userId) return res.sendStatus(401);
+        res.setHeader('Cache-Control', 'no-store');
+        try {
+            const config = require('../services/nineRouterSharedConfig').getSharedConfig();
+            if (!config) return res.json({ state: 'disabled' });
+            const quota = require('../services/nineRouterSharedQuota').getSharedQuotaStore();
+            const userId = normalizeTenantId(req.dashboardUser.userId);
+            const usage = await quota.status(userId, config);
+            const aggregate = req.dashboardUser.role === 'owner' ? await quota.aggregate() : undefined;
+            return res.json({ state: 'configured', label: config.label, usage, aggregate,
+                rpm: config.rpm, maxOutputTokens: config.maxOutputTokens });
+        } catch {
+            return res.json({ state: 'unavailable' });
+        }
+    });
+
     router.get('/models', async (req, res) => {
         const userId = req.dashboardUser?.userId?.toString();
         if (!userId) return res.status(401).json({ error: 'Authentication required' });
@@ -268,10 +285,9 @@ function createChatRoutes() {
         res.on('close', () => controller.abort());
         try {
             const tenantId = normalizeTenantId(userId);
-            const discovery = await createDiscoveryConnection().discover({
-                tenantId,
-                userId: tenantId
-            }, { signal: controller.signal });
+            const discovery = await require('../services/nineRouterTenantChat').discoverTenantModels({
+                userId: tenantId, signal: controller.signal
+            });
             const defaultModel = preferredDiscoveredModel(discovery.models);
             return res.json({
                 provider: discovery.provider,
@@ -321,10 +337,9 @@ function createChatRoutes() {
 
         try {
             const tenantId = normalizeTenantId(userId);
-            const discovery = await createDiscoveryConnection().discover(
-                { tenantId, userId: tenantId },
-                { signal: abortController.signal }
-            );
+            const discovery = await require('../services/nineRouterTenantChat').discoverTenantModels({
+                userId: tenantId, signal: abortController.signal
+            });
             const availableModelIds = discovery.models.map(item => item.id);
             const chosenModel = String(model || preferredDiscoveredModel(discovery.models) || '').trim();
             if (!chosenModel || !availableModelIds.includes(chosenModel)) {
@@ -356,7 +371,10 @@ function createChatRoutes() {
                 action: 'request_started', engine: 'unknown', outcome: 'started', code: 'OK'
             });
 
-            const result = await getChatOrchestratorV2(availableModelIds).streamChat({
+            const streamChat = chosenModel.startsWith('shared::')
+                ? require('../services/nineRouterSharedEndpoint').streamSharedChat
+                : getChatOrchestratorV2(availableModelIds.filter(id => !id.startsWith('shared::'))).streamChat;
+            const result = await streamChat({
                 tenantId,
                 userId,
                 model: chosenModel,

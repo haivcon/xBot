@@ -869,29 +869,6 @@ const dashboardResources = {
                 generalTitle: '🌐 General & Utilities',
                 generalDesc: 'Weather, chat management, and general questions.',
             },
-            community: {
-                title: 'X Layer Community',
-                subtitle: 'Discover the vibrant ecosystem of communities building on X Layer — GameFi, DeFi & beyond',
-                communities: 'Communities',
-                chain: 'Chain',
-                filterAll: 'All',
-                banmaoTagline: 'The mischievous cat of X Layer',
-                banmaoDesc: 'GameFi, DeFi & memes ecosystem — building the most fun community on X Layer.',
-                niumaTagline: 'Born from the working class',
-                niumaDesc: 'NIUMA is not just workers — we are the people building the world together.',
-                xwizardTagline: 'The wizard of X Layer',
-                xwizardDesc: 'Community magic meets GameFi — conjuring vibes and value.',
-                listTitle: 'List Your Community',
-                listDesc: 'Building on X Layer? Get your community token, GameFi, or DeFi project featured in the X Layer ecosystem directory. Join the growing network of projects shaping the future of X Layer.',
-                listFree: 'Free',
-                contact: 'Contact @haivcon',
-                footer: 'Prices powered by OKX DEX API · Auto-refresh every 30s · X Layer (Chain ID: 196)',
-                holders: 'Holders',
-                details: 'Details',
-                collapse: 'Collapse',
-                buyToken: 'Buy',
-                latestPosts: 'View latest posts on X',
-            },
             mySpace: {
                 greetingMorning: 'Good morning', greetingAfternoon: 'Good afternoon', greetingEvening: 'Good evening',
                 levelBronze: 'Bronze', levelSilver: 'Silver', levelGold: 'Gold', levelPlatinum: 'Platinum', levelDiamond: 'Diamond',
@@ -936,7 +913,7 @@ const dashboardResources = {
                 rep: 'Rep', tips: 'tips', user: 'User', follow: 'Follow', unfollow: 'Unfollow',
             },
             socialHub: {
-                tabs: { communities: 'Communities', socialFeed: 'Social Feed', messages: 'Messages', leaderboard: 'Leaderboard', myProfile: 'My Profile' },
+                tabs: { socialFeed: 'Social Feed', messages: 'Messages', leaderboard: 'Leaderboard', myProfile: 'My Profile' },
                 feed: { newest: 'Newest', following: 'Following', trending: 'Trending', topTipped: 'Top Tipped', myPosts: 'My Posts', createPost: 'Create Post', noPostsYet: 'No posts yet', beTheFirst: 'Be the first to share something!', loadMore: 'Load more', writePost: 'What\'s on your mind?', charLimit: 'characters', post: 'Post', posting: 'Posting...', deleteConfirm: 'Delete this post?' },
                 postTypes: { general: 'General', tradeSignal: 'Trade Signal', analysis: 'Analysis', meme: 'Meme' },
                 actions: { like: 'Like', comment: 'Comment', tip: 'Tip', share: 'Share', follow: 'Follow', unfollow: 'Unfollow', message: 'Message', delete: 'Delete' },
@@ -1973,29 +1950,6 @@ const dashboardResources = {
                 generalTitle: '🌐 Chung & Tiện ích',
                 generalDesc: 'Thời tiết, quản lý chat và câu hỏi chung.',
             },
-            community: {
-                title: 'Cộng đồng X Layer',
-                subtitle: 'Khám phá hệ sinh thái sôi động của các cộng đồng đang xây dựng trên X Layer — GameFi, DeFi & hơn thế nữa',
-                communities: 'Cộng đồng',
-                chain: 'Chuỗi',
-                filterAll: 'Tất cả',
-                banmaoTagline: 'Chú mèo tinh nghịch của X Layer',
-                banmaoDesc: 'Hệ sinh thái GameFi, DeFi & meme — xây dựng cộng đồng vui nhất trên X Layer.',
-                niumaTagline: 'Sinh ra từ tầng lớp lao động',
-                niumaDesc: 'NIUMA không chỉ là những người đi làm — mà là những người cùng nhau xây dựng thế giới.',
-                xwizardTagline: 'Phù thủy của X Layer',
-                xwizardDesc: 'Phép thuật cộng đồng kết hợp GameFi — tạo nên sức sống và giá trị.',
-                listTitle: 'Đăng ký cộng đồng',
-                listDesc: 'Bạn đang xây dựng trên X Layer? Đưa token cộng đồng, dự án GameFi hoặc DeFi của bạn vào danh mục hệ sinh thái X Layer. Tham gia mạng lưới các dự án đang định hình tương lai X Layer.',
-                listFree: 'Miễn phí',
-                contact: 'Liên hệ @haivcon',
-                footer: 'Giá do OKX DEX API cung cấp · Cập nhật tự động 30 giây · X Layer (Chain ID: 196)',
-                holders: 'Holders',
-                details: 'Chi tiết',
-                collapse: 'Thu gọn',
-                buyToken: 'Mua',
-                latestPosts: 'Xem bài viết mới nhất trên X',
-            },
             mySpace: {
                 greetingMorning: 'Chào buổi sáng', greetingAfternoon: 'Chào buổi chiều', greetingEvening: 'Chào buổi tối',
                 levelBronze: 'Đồng', levelSilver: 'Bạc', levelGold: 'Vàng', levelPlatinum: 'Bạch Kim', levelDiamond: 'Kim Cương',
@@ -2040,7 +1994,7 @@ const dashboardResources = {
                 rep: 'Điểm', tips: 'tip', user: 'Người dùng', follow: 'Theo dõi', unfollow: 'Bỏ theo dõi',
             },
             socialHub: {
-                tabs: { communities: 'Cộng đồng', socialFeed: 'Bảng tin', messages: 'Tin nhắn', leaderboard: 'Xếp hạng', myProfile: 'Hồ sơ' },
+                tabs: { socialFeed: 'Bảng tin', messages: 'Tin nhắn', leaderboard: 'Xếp hạng', myProfile: 'Hồ sơ' },
                 feed: { newest: 'Mới nhất', following: 'Đang theo', trending: 'Xu hướng', topTipped: 'Tip nhiều', myPosts: 'Bài của tôi', createPost: 'Tạo bài', noPostsYet: 'Chưa có bài viết', beTheFirst: 'Hãy là người đầu tiên chia sẻ!', loadMore: 'Tải thêm', writePost: 'Bạn đang nghĩ gì?', charLimit: 'ký tự', post: 'Đăng', posting: 'Đang đăng...', deleteConfirm: 'Xóa bài viết này?' },
                 postTypes: { general: 'Chung', tradeSignal: 'Tín hiệu', analysis: 'Phân tích', meme: 'Meme' },
                 actions: { like: 'Thích', comment: 'Bình luận', tip: 'Tip', share: 'Chia sẻ', follow: 'Theo dõi', unfollow: 'Bỏ theo dõi', message: 'Nhắn', delete: 'Xóa' },
@@ -2467,6 +2421,19 @@ const dashboardResources = {
         },
     },
 };
+
+const nineRouterLabels = {
+    en: ['Models & pool', 'Refresh', 'Loading…', 'Shared pool', 'Private providers', 'Configured (not a connectivity check)', 'Disabled', 'Temporarily unavailable', 'Shared requests use the owner-funded pool. Private credentials stay isolated. Token estimates remain charged when usage is unavailable.', 'Daily requests', 'Charged tokens', 'Usage day; resets at midnight', 'Owner: aggregate usage', 'Search models', 'No available models'],
+    vi: ['Model & pool', 'Làm mới', 'Đang tải…', 'Pool dùng chung', 'Provider riêng', 'Đã cấu hình (chưa kiểm tra kết nối)', 'Đã tắt', 'Tạm thời không khả dụng', 'Yêu cầu dùng chung sử dụng pool do chủ bot tài trợ. Thông tin đăng nhập riêng được cách ly. Token ước tính vẫn được tính khi thiếu usage.', 'Yêu cầu mỗi ngày', 'Token đã tính', 'Ngày sử dụng; đặt lại lúc nửa đêm', 'Chủ bot: tổng sử dụng', 'Tìm model', 'Không có model khả dụng'],
+    zh: ['模型与共享池', '刷新', '加载中…', '共享池', '私人供应商', '已配置（未检查连接）', '已禁用', '暂时不可用', '共享请求使用所有者资助的池。私人凭据保持隔离。缺少用量时保留预估令牌计费。', '每日请求', '计费令牌', '用量日期；午夜重置', '所有者：总用量', '搜索模型', '没有可用模型'],
+    ko: ['모델 및 공유 풀', '새로고침', '로딩 중…', '공유 풀', '개인 공급자', '설정됨 (연결 확인 아님)', '비활성화', '일시적으로 사용 불가', '공유 요청은 소유자 지원 풀을 사용합니다. 개인 자격 증명은 격리됩니다. 사용량이 없으면 예상 토큰이 청구됩니다.', '일일 요청', '청구 토큰', '사용 날짜; 자정 초기화', '소유자: 총 사용량', '모델 검색', '사용 가능한 모델 없음'],
+    ru: ['Модели и пул', 'Обновить', 'Загрузка…', 'Общий пул', 'Личные провайдеры', 'Настроено (соединение не проверено)', 'Отключено', 'Временно недоступно', 'Общие запросы оплачивает владелец. Личные учётные данные изолированы. Без данных об использовании сохраняется расчётная плата токенов.', 'Запросы за день', 'Учтённые токены', 'Дата использования; сброс в полночь', 'Владелец: общее использование', 'Поиск моделей', 'Нет доступных моделей'],
+    id: ['Model & pool', 'Segarkan', 'Memuat…', 'Pool bersama', 'Penyedia pribadi', 'Dikonfigurasi (koneksi belum diperiksa)', 'Dinonaktifkan', 'Sementara tidak tersedia', 'Permintaan bersama menggunakan pool yang didanai pemilik. Kredensial pribadi terisolasi. Estimasi token tetap dihitung jika penggunaan tidak tersedia.', 'Permintaan harian', 'Token terhitung', 'Tanggal penggunaan; reset tengah malam', 'Pemilik: total penggunaan', 'Cari model', 'Tidak ada model tersedia']
+};
+const nineRouterKeys = ['models', 'refresh', 'loading', 'shared', 'private', 'configured', 'disabled', 'unavailable', 'privacy', 'requests', 'tokens', 'reset', 'aggregate', 'search', 'empty'];
+for (const [lang, labels] of Object.entries(nineRouterLabels)) {
+    dashboardResources[lang].dashboard.nineRouter = Object.fromEntries(nineRouterKeys.map((key, index) => [key, labels[index]]));
+}
 
 i18n
     .use(LanguageDetector)

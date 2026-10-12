@@ -58,6 +58,40 @@ describe('9Router tenant assertion isolation', () => {
         expect(() => normalizePath(path)).toThrow(expect.objectContaining({ code: 'PATH_INVALID' }));
     });
 
+    test('management transport rejects redirect responses without following Location', async () => {
+        const http = require('http');
+        const { requestForTenant } = require('../src/services/nineRouterTenantClient');
+        let hits = 0;
+        const server = http.createServer((_req, res) => {
+            hits += 1;
+            res.writeHead(302, { Location: '/api/providers', 'Content-Type': 'application/json' });
+            res.end('{}');
+        });
+        await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+        const previous = process.env.ROUTER_URL;
+        process.env.ROUTER_URL = `http://127.0.0.1:${server.address().port}`;
+        try {
+            await expect(requestForTenant({ tenantId: '10001', path: '/api/providers', management: true }))
+                .rejects.toMatchObject({ response: { status: 302 } });
+            expect(hits).toBe(1);
+        } finally {
+            process.env.ROUTER_URL = previous;
+            server.closeAllConnections?.();
+            await new Promise(resolve => server.close(resolve));
+        }
+    });
+
+    test('OAuth redirect authorization uses the sidecar POST contract', () => {
+        const { isAllowedManagementPath, sanitizeProxyHeaders } = require('../src/services/nineRouterTenantClient');
+        expect(isAllowedManagementPath('/api/oauth/codex/redirect-authorize', 'POST')).toBe(true);
+        expect(isAllowedManagementPath('/api/oauth/codex/redirect-authorize', 'GET')).toBe(false);
+        expect(isAllowedManagementPath('/api/oauth/codex/device-code', 'POST')).toBe(false);
+        expect(isAllowedManagementPath('/api/providers/catalog', 'DELETE')).toBe(false);
+        expect(sanitizeProxyHeaders({ 'content-type': 'application/json', 'retry-after': '60',
+            location: 'https://evil.invalid', 'set-cookie': 'secret', 'cache-control': 'public' }))
+            .toEqual({ 'content-type': 'application/json', 'retry-after': '60' });
+    });
+
     test('allows the read-only provider catalog and rejects unrelated sidecar APIs', () => {
         const { isAllowedManagementPath } = require('../src/services/nineRouterTenantClient');
         expect(isAllowedManagementPath('/api/providers/catalog')).toBe(true);

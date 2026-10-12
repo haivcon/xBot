@@ -2315,5 +2315,7 @@
   "ai_api_add_prompt_9router": "Cấu hình 9Router trong phần cài đặt Chat AI.",
   "ai_api_add_placeholder_9router": "",
   "ai_api_get_key_9router": "Mở cài đặt Chat AI",
-  "ai_api_usecases_9router": "9Router khám phá model và định tuyến yêu cầu bằng cấu hình tenant riêng biệt của bạn."
+  "ai_api_usecases_9router": "9Router khám phá model và định tuyến yêu cầu bằng cấu hình tenant riêng biệt của bạn.",
+  "ai_source_shared": "Pool chung",
+  "ai_source_private": "Riêng"
 }

@@ -58,7 +58,7 @@ async function parseOpenAiSse(response, options = {}) {
         if (!done) throw streamError('UPSTREAM_STREAM_INCOMPLETE', 'Upstream stream closed before completion');
         return { done: true, bytes };
     } finally {
-        if (done) await reader.cancel().catch(() => {});
+        await reader.cancel().catch(() => {});
         reader.releaseLock();
     }
 }

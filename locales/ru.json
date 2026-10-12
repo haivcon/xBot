@@ -2173,5 +2173,7 @@
   "ai_api_add_prompt_9router": "Настройте 9Router в параметрах Chat AI.",
   "ai_api_add_placeholder_9router": "",
   "ai_api_get_key_9router": "Открыть настройки Chat AI",
-  "ai_api_usecases_9router": "9Router обнаруживает модели и маршрутизирует запросы с помощью изолированной конфигурации вашего тенанта."
+  "ai_api_usecases_9router": "9Router обнаруживает модели и маршрутизирует запросы с помощью изолированной конфигурации вашего тенанта.",
+  "ai_source_shared": "Общий пул",
+  "ai_source_private": "Личный"
 }
