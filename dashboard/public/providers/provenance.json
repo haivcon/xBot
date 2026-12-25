@@ -40,7 +40,7 @@
     "kimchi": {
       "publicPath": "providers/kimchi.svg",
       "sourcePath": "public/providers/kimchi.svg",
-      "sha256": "9c2c2b8b0a39cf801fd8a9142b35ca1b5da5a754fed55a2b3e6a40ad78240da0"
+      "sha256": "135622bdb2a65bbef331d78464e17bcbc06a7e646e50d9926fc52b641ca687b6"
     },
     "mimo-free": {
       "publicPath": "providers/mimo-free.png",
