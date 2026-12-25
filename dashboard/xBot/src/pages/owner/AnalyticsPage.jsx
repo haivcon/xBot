@@ -1,3 +1,4 @@
+import dashboardI18n from '@/i18n';
 import { useState, useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import api from '@/api/client';
@@ -85,7 +86,7 @@ export default function AnalyticsPage() {
                             URL.revokeObjectURL(url);
                         }}
                         className="btn-secondary !py-2 !px-3"
-                        title="Export CSV"
+                        title={t('dashboard.ui.exportCSV')}
                         disabled={!data}
                     >
                         <Download size={14} />
@@ -105,7 +106,7 @@ export default function AnalyticsPage() {
                                 </div>
                                 <div>
                                     <p className="text-xs text-surface-200/50">{s.label}</p>
-                                    <p className="text-2xl font-bold text-surface-100">{s.value.toLocaleString()}</p>
+                                    <p className="text-2xl font-bold text-surface-100">{s.value.toLocaleString(dashboardI18n.resolvedLanguage)}</p>
                                 </div>
                             </div>
                         </div>
@@ -236,12 +237,12 @@ export default function AnalyticsPage() {
                         )}
                         {/* Legend */}
                         <div className="flex items-center justify-end gap-2 mt-3">
-                            <span className="text-[9px] text-surface-200/25">Less</span>
+                            <span className="text-[9px] text-surface-200/25">{t('dashboard.ui.less')}</span>
                             {[0, 0.2, 0.4, 0.6, 0.8, 1].map((v, i) => (
                                 <div key={i} className="w-3 h-3 rounded-sm"
                                     style={{ background: v === 0 ? 'rgba(255,255,255,0.02)' : `rgba(59, 130, 246, ${0.15 + v * 0.65})` }} />
                             ))}
-                            <span className="text-[9px] text-surface-200/25">More</span>
+                            <span className="text-[9px] text-surface-200/25">{t('dashboard.ui.more')}</span>
                         </div>
                     </div>
                 </div>
@@ -252,7 +253,7 @@ export default function AnalyticsPage() {
                 <div className="space-y-4">
                     <h2 className="text-lg font-semibold text-surface-100 flex items-center gap-2">
                         <BrainCircuit size={20} className="text-purple-400" />
-                        AI Chat Intelligence
+                        {t('dashboard.ui.aiChatStats')}
                     </h2>
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                         <div className="stat-card">
@@ -261,8 +262,8 @@ export default function AnalyticsPage() {
                                     <MessageCircle size={20} />
                                 </div>
                                 <div>
-                                    <p className="text-xs text-surface-200/50">Total Sessions</p>
-                                    <p className="text-2xl font-bold text-surface-100">{(chatStats.totalSessions || 0).toLocaleString()}</p>
+                                    <p className="text-xs text-surface-200/50">{t('dashboard.ui.totalSessions')}</p>
+                                    <p className="text-2xl font-bold text-surface-100">{(chatStats.totalSessions || 0).toLocaleString(dashboardI18n.resolvedLanguage)}</p>
                                 </div>
                             </div>
                         </div>
@@ -272,8 +273,8 @@ export default function AnalyticsPage() {
                                     <Users size={20} />
                                 </div>
                                 <div>
-                                    <p className="text-xs text-surface-200/50">Unique Users</p>
-                                    <p className="text-2xl font-bold text-surface-100">{(chatStats.uniqueUsers || 0).toLocaleString()}</p>
+                                    <p className="text-xs text-surface-200/50">{t('dashboard.ui.uniqueUsers')}</p>
+                                    <p className="text-2xl font-bold text-surface-100">{(chatStats.uniqueUsers || 0).toLocaleString(dashboardI18n.resolvedLanguage)}</p>
                                 </div>
                             </div>
                         </div>
@@ -283,15 +284,15 @@ export default function AnalyticsPage() {
                                     <TrendingUp size={20} />
                                 </div>
                                 <div>
-                                    <p className="text-xs text-surface-200/50">Total Messages</p>
-                                    <p className="text-2xl font-bold text-surface-100">{(chatStats.totalMessages || 0).toLocaleString()}</p>
+                                    <p className="text-xs text-surface-200/50">{t('dashboard.ui.totalMessages')}</p>
+                                    <p className="text-2xl font-bold text-surface-100">{(chatStats.totalMessages || 0).toLocaleString(dashboardI18n.resolvedLanguage)}</p>
                                 </div>
                             </div>
                         </div>
                     </div>
                     {chatStats.dailyStats?.length > 0 && (
                         <div className="glass-card p-5">
-                            <h3 className="font-semibold text-surface-100 mb-4">7-Day AI Chat Trend</h3>
+                            <h3 className="font-semibold text-surface-100 mb-4">{t('dashboard.ui.weeklyAiChatTrend')}</h3>
                             <div className="h-64">
                                 <ResponsiveContainer width="100%" height="100%">
                                     <AreaChart data={chatStats.dailyStats}>

@@ -1,3 +1,4 @@
+import dashboardI18n from '@/i18n';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CircleAlert, RefreshCw, X } from 'lucide-react';
@@ -105,8 +106,8 @@ function ErrorState({ retry }) {
     );
 }
 
-const formatNumber = value => Number(value || 0).toLocaleString();
-const formatCost = value => Number(value || 0).toLocaleString(undefined, { style: 'currency', currency: 'USD', maximumFractionDigits: 4 });
+const formatNumber = value => Number(value || 0).toLocaleString(dashboardI18n.resolvedLanguage);
+const formatCost = value => Number(value || 0).toLocaleString(dashboardI18n.resolvedLanguage, { style: 'currency', currency: 'USD', maximumFractionDigits: 4 });
 
 function ModelMetadata({ model, compact = false }) {
     const capabilities = Object.entries(model?.capabilities || {}).filter(([, enabled]) => enabled === true).map(([name]) => name);

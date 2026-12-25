@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { useState, useEffect } from 'react';
 import { Trophy, X, Star, Flame, Award, Zap } from 'lucide-react';
 
@@ -18,6 +19,7 @@ const ACHIEVEMENT_ICONS = {
  * Usage: <AchievementToast achievement={{ id, title, description, icon }} onDismiss={() => {}} />
  */
 export default function AchievementToast({ achievement, onDismiss }) {
+    const { t: tr } = useTranslation();
     const [visible, setVisible] = useState(false);
     const [exiting, setExiting] = useState(false);
 
@@ -48,7 +50,7 @@ export default function AchievementToast({ achievement, onDismiss }) {
                 <div className="flex-1 min-w-0">
                     <p className="text-[10px] text-amber-400/80 font-semibold uppercase tracking-wider flex items-center gap-1.5">
                         <Trophy size={10} />
-                        Achievement Unlocked!
+                        {tr('dashboard.ui.achievementUnlocked')}
                     </p>
                     <p className="text-sm font-bold text-surface-100 mt-0.5">{achievement.title}</p>
                     {achievement.description && (

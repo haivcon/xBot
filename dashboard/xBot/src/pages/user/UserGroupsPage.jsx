@@ -352,13 +352,13 @@ function UserGroupCard({ group, onClick, onSync }) {
             </div>
 
             <div className="flex items-center gap-4 text-xs text-surface-200/50">
-                <button onClick={handleSync} className="flex items-center gap-1 hover:text-brand-400 transition-colors" title="Sync members">
+                <button onClick={handleSync} className="flex items-center gap-1 hover:text-brand-400 transition-colors" title={t('dashboard.ui.syncMembers')}>
                     {syncing ? <Loader2 size={12} className="animate-spin" /> : <UsersIcon size={12} />}
                     <span>{group.memberCount || '?'} {t('dashboard.groups.members') || 'Members'}</span>
                 </button>
                 {group.lang && <span>{LANG_FLAGS[group.lang] || group.lang}</span>}
-                {group.hasRules && <FileText size={11} className="text-surface-200/25" title="Has rules" />}
-                {group.hasBlacklist && <Ban size={11} className="text-surface-200/25" title="Has filters" />}
+                {group.hasRules && <FileText size={11} className="text-surface-200/25" title={t('dashboard.ui.hasRules')} />}
+                {group.hasBlacklist && <Ban size={11} className="text-surface-200/25" title={t('dashboard.ui.hasFilters')} />}
             </div>
 
             <div className="flex items-center justify-between mt-3 pt-2 border-t border-white/5">

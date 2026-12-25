@@ -1,3 +1,4 @@
+import dashboardI18n from '@/i18n';
 import { useState, useEffect, useCallback, useRef, lazy, Suspense } from 'react';
 import ReactDOM from 'react-dom';
 import { useTranslation } from 'react-i18next';
@@ -547,7 +548,7 @@ export default function DashboardPage() {
                     <h1 className="text-2xl font-bold text-surface-100">{t('dashboard.status.title')}</h1>
                     <div className="flex items-center gap-3 mt-1">
                         <p className="text-sm text-surface-200/50">
-                            {health?.now ? new Date(health.now).toLocaleString() : ''}
+                            {health?.now ? new Date(health.now).toLocaleString(dashboardI18n.resolvedLanguage) : ''}
                         </p>
                         {/* #7: Auto-refresh indicator */}
                         {lastUpdatedAgo && (
@@ -665,7 +666,7 @@ export default function DashboardPage() {
                             <span className="text-[10px] text-surface-200/30">X Layer</span>
                             <button onClick={() => setShowAddToken(true)}
                                 className="text-surface-200/30 hover:text-brand-400 transition-colors p-1 rounded-lg hover:bg-white/[0.05]"
-                                title="Add token">
+                                title={t('dashboard.ui.addToken')}>
                                 <Plus size={14} />
                             </button>
                         </div>
@@ -824,7 +825,7 @@ export default function DashboardPage() {
                                 </div>
                                 <div className="flex justify-between text-surface-200/60">
                                     <span>{t('dashboard.overview.rateLimit')}</span>
-                                    <span className="font-mono text-surface-200">{health.rateLimitMax}/min</span>
+                                    <span className="font-mono text-surface-200">{health.rateLimitMax}{t('dashboard.ui.min')}</span>
                                 </div>
                                 <div className="flex justify-between text-surface-200/60">
                                     <span>{t('dashboard.overview.ipBuckets')}</span>

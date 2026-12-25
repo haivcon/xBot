@@ -200,7 +200,8 @@ describe('legacy AI and copy surfaces are retired', () => {
             'dashboard/xBot/src/components/ChatWidget.jsx'
         ]) {
             const source = read(relativePath);
-            expect(source).toContain('Routed by 9Router');
+            expect(source).toContain('dashboard.ui.routedBy9Router');
+            expect(read('dashboard/xBot/src/i18n/en.js')).toContain('Routed by 9Router');
             expect(source).toMatch(/\.engine/);
         }
     });

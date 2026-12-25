@@ -159,7 +159,7 @@ export default function Header({ onMenuClick }) {
 
             <div className="flex items-center gap-2">
                 {/* Real-time connection indicator */}
-                <div className="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white/[0.03]" title={connected ? 'Real-time connected' : 'Offline'}>
+                <div className="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white/[0.03]" title={connected ? t('dashboard.ui.connected') : t('dashboard.ui.offline')}>
                     {connected ? (
                         <>
                             <Wifi size={13} className="text-emerald-400" />
@@ -175,7 +175,7 @@ export default function Header({ onMenuClick }) {
 
                 {/* Gas price pill */}
                 {gasPrice !== null && (
-                    <div className={`hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg ${isLight ? 'bg-amber-50 text-amber-600' : 'bg-amber-500/10 text-amber-400'}`} title="X Layer Gas Price">
+                    <div className={`hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg ${isLight ? 'bg-amber-50 text-amber-600' : 'bg-amber-500/10 text-amber-400'}`} title={t('dashboard.ui.xLayerGasPrice')}>
                         <Fuel size={13} />
                         <span className="text-[10px] font-bold tabular-nums">{gasPrice < 0.01 ? gasPrice.toFixed(4) : gasPrice.toFixed(2)}</span>
                         <span className="text-[9px] opacity-60">Gwei</span>

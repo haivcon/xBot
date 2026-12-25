@@ -81,16 +81,16 @@ export default function AlertsPage() {
                     </label>
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                         <div>
-                            <label className="text-xs text-surface-200/50 mb-1 block">Token Label</label>
+                            <label className="text-xs text-surface-200/50 mb-1 block">{t('dashboard.ui.tokenLabel')}</label>
                             <input
                                 value={newToken.tokenLabel}
                                 onChange={e => setNewToken(p => ({ ...p, tokenLabel: e.target.value }))}
-                                placeholder="e.g. BTC"
+                                placeholder={t('dashboard.ui.tokenExample')}
                                 className="input-field !py-2 !text-sm"
                             />
                         </div>
                         <div>
-                            <label className="text-xs text-surface-200/50 mb-1 block">Token Address (CA)</label>
+                            <label className="text-xs text-surface-200/50 mb-1 block">{t('dashboard.ui.tokenAddressCA')}</label>
                             <input
                                 value={newToken.tokenAddress}
                                 onChange={e => setNewToken(p => ({ ...p, tokenAddress: e.target.value }))}
@@ -99,14 +99,14 @@ export default function AlertsPage() {
                             />
                         </div>
                         <div>
-                            <label className="text-xs text-surface-200/50 mb-1 block">Interval (seconds)</label>
+                            <label className="text-xs text-surface-200/50 mb-1 block">{t('dashboard.ui.intervalSeconds')}</label>
                             <CustomSelect value={newToken.intervalSeconds} onChange={(val) => setNewToken(p => ({ ...p, intervalSeconds: Number(val) }))} size="sm"
                                 options={[
-                                    { value: 60, label: '1 min' },
-                                    { value: 300, label: '5 min' },
-                                    { value: 600, label: '10 min' },
-                                    { value: 1800, label: '30 min' },
-                                    { value: 3600, label: '1 hour' },
+                                    { value: 60, label: t('dashboard.ui.minutes', { count: 1 }) },
+                                    { value: 300, label: t('dashboard.ui.minutes', { count: 5 }) },
+                                    { value: 600, label: t('dashboard.ui.minutes', { count: 10 }) },
+                                    { value: 1800, label: t('dashboard.ui.minutes', { count: 30 }) },
+                                    { value: 3600, label: t('dashboard.dca.1hour') },
                                 ]} />
                         </div>
                     </div>
@@ -125,7 +125,7 @@ export default function AlertsPage() {
                             <Bell size={20} className="text-brand-400" />
                         </div>
                         <div>
-                            <p className="text-xs text-surface-200/50">Total Alerts</p>
+                            <p className="text-xs text-surface-200/50">{t('dashboard.ui.totalAlerts')}</p>
                             <p className="text-2xl font-bold text-surface-100">{alerts.length}</p>
                         </div>
                     </div>
@@ -149,10 +149,10 @@ export default function AlertsPage() {
                     <table className="w-full text-sm">
                         <thead>
                             <tr className="border-b border-white/5">
-                                <th className="text-left px-5 py-3 text-surface-200/50 font-medium">Token</th>
-                                <th className="text-left px-5 py-3 text-surface-200/50 font-medium">Address</th>
-                                <th className="text-left px-5 py-3 text-surface-200/50 font-medium"><Clock size={14} className="inline" /> Interval</th>
-                                <th className="text-left px-5 py-3 text-surface-200/50 font-medium">Status</th>
+                                <th className="text-left px-5 py-3 text-surface-200/50 font-medium">{t('dashboard.ui.token')}</th>
+                                <th className="text-left px-5 py-3 text-surface-200/50 font-medium">{t('dashboard.ui.address')}</th>
+                                <th className="text-left px-5 py-3 text-surface-200/50 font-medium"><Clock size={14} className="inline" /> {t('dashboard.ui.interval')}</th>
+                                <th className="text-left px-5 py-3 text-surface-200/50 font-medium">{t('dashboard.ui.status')}</th>
                                 <th className="text-right px-5 py-3 text-surface-200/50 font-medium">{t('dashboard.common.actions')}</th>
                             </tr>
                         </thead>

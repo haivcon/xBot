@@ -1,3 +1,4 @@
+import dashboardI18n from '@/i18n';
 import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import api from '@/api/client';
@@ -52,9 +53,9 @@ export default function LeaderboardPage() {
     useEffect(() => { fetchLeaderboard(); }, [gameType]);
 
     const gameTypes = [
-        { id: 'sudoku', label: '🧩 Sudoku' },
-        { id: 'tictactoe', label: '❌ Tic-Tac-Toe' },
-        { id: 'flipcard', label: '🃏 Flip Card' },
+        { id: 'sudoku', label: "🧩 " + t('dashboard.miniGamesPage.sudoku') },
+        { id: 'tictactoe', label: '❌ ' + t('dashboard.ui.ticTacToe') },
+        { id: 'flipcard', label: '🃏 ' + t('dashboard.ui.flipCard') },
         { id: 'wordle', label: '📝 Wordle' },
     ];
 
@@ -81,7 +82,7 @@ export default function LeaderboardPage() {
                     </div>
                     <div>
                         <h1 className="text-xl font-bold text-surface-100">{t('dashboard.sidebar.leaderboard')}</h1>
-                        <p className="text-xs text-surface-200/40">{data.length} players</p>
+                        <p className="text-xs text-surface-200/40">{data.length} {t('dashboard.ui.players')}</p>
                     </div>
                 </div>
                 <button onClick={fetchLeaderboard} className="btn-secondary !py-2 !px-3">
@@ -127,9 +128,9 @@ export default function LeaderboardPage() {
                                 </div>
                                 <PlayerAvatar name={p.userName} rank={idx} />
                                 <p className="text-sm font-bold text-surface-100 mt-2 truncate">{p.userName || 'Unknown'}</p>
-                                <p className="text-xl font-bold gradient-text mt-1">{p.score?.toLocaleString() || 0}</p>
+                                <p className="text-xl font-bold gradient-text mt-1">{p.score?.toLocaleString(dashboardI18n.resolvedLanguage) || 0}</p>
                                 <WinRateBar wins={p.wins || 0} losses={p.losses || 0} />
-                                <p className="text-[10px] text-surface-200/30 mt-1">{p.gamesPlayed || 0} games</p>
+                                <p className="text-[10px] text-surface-200/30 mt-1">{p.gamesPlayed || 0} {t('dashboard.ui.games')}</p>
                             </div>
                         );
                     })}
@@ -165,8 +166,8 @@ export default function LeaderboardPage() {
                                 </div>
                             </div>
                             <div className="text-right">
-                                <p className="text-lg font-bold gradient-text tabular-nums">{player.score?.toLocaleString() || 0}</p>
-                                <p className="text-[10px] text-surface-200/40">{player.gamesPlayed || 0} games</p>
+                                <p className="text-lg font-bold gradient-text tabular-nums">{player.score?.toLocaleString(dashboardI18n.resolvedLanguage) || 0}</p>
+                                <p className="text-[10px] text-surface-200/40">{player.gamesPlayed || 0} {t('dashboard.ui.games')}</p>
                             </div>
                         </div>
                     ))}

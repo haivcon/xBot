@@ -1,3 +1,4 @@
+import dashboardI18n from '@/i18n';
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import api from '@/api/client';
@@ -279,7 +280,7 @@ export default function DcaWidget({ chainIndex, wallets: sharedWallets = [] }) {
                                         {t('dashboard.tradingUx.available', 'Available')}: {balanceLoading ? '...' : parseFloat(Number(walletBalance).toFixed(4))} {form.fromSymbol}
                                     </span>
                                     {walletBalance > 0 && (
-                                        <button onClick={() => setForm(f => ({ ...f, amount: String(walletBalance) }))} className="text-[9px] text-brand-400 font-bold hover:text-brand-300 transition-colors">MAX</button>
+                                        <button onClick={() => setForm(f => ({ ...f, amount: String(walletBalance) }))} className="text-[9px] text-brand-400 font-bold hover:text-brand-300 transition-colors">{t('dashboard.ui.max')}</button>
                                     )}
                                 </div>
                             )}
@@ -534,7 +535,7 @@ export default function DcaWidget({ chainIndex, wallets: sharedWallets = [] }) {
                         const isExpanded = expandedTask === task.id;
                         const isEditing = editingTask === task.id;
                         const isDeleteConfirm = deleteConfirmId === task.id;
-                        const nextRun = task.nextRunAt ? new Date(task.nextRunAt).toLocaleString('en-GB', { timeZone: 'Asia/Ho_Chi_Minh', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '—';
+                        const nextRun = task.nextRunAt ? new Date(task.nextRunAt).toLocaleString(dashboardI18n.resolvedLanguage, { timeZone: 'Asia/Ho_Chi_Minh', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '—';
                         return (
                             <div key={task.id} className="group">
                                 <div className="px-4 py-3 flex items-center gap-3 hover:bg-white/[0.02] transition-colors cursor-pointer"
@@ -621,7 +622,7 @@ export default function DcaWidget({ chainIndex, wallets: sharedWallets = [] }) {
                                                 <>
                                                     <div className="flex justify-between"><span className="text-surface-200/30">{t('dashboard.dca.executions', 'Executions')}</span><span className="text-surface-100 font-semibold">{task.executionCount || 0}</span></div>
                                                     {task.totalVolume && <div className="flex justify-between"><span className="text-surface-200/30">{t('dashboard.dca.totalVolume', 'Total Volume')}</span><span className="text-surface-100">{Number(task.totalVolume).toFixed(4)} {task.fromSymbol}</span></div>}
-                                                    {task.lastExecutedAt && <div className="flex justify-between"><span className="text-surface-200/30">{t('dashboard.dca.lastRun', 'Last Run')}</span><span className="text-surface-100">{new Date(task.lastExecutedAt).toLocaleString('en-GB', { timeZone: 'Asia/Ho_Chi_Minh', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</span></div>}
+                                                    {task.lastExecutedAt && <div className="flex justify-between"><span className="text-surface-200/30">{t('dashboard.dca.lastRun', 'Last Run')}</span><span className="text-surface-100">{new Date(task.lastExecutedAt).toLocaleString(dashboardI18n.resolvedLanguage, { timeZone: 'Asia/Ho_Chi_Minh', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</span></div>}
                                                 </>
                                             )}
                                             {task.stopLossPct && <div className="flex justify-between"><span className="text-surface-200/30">{t('dashboard.tradingUx.stopLoss', 'Stop Loss')}</span><span className="text-red-400 font-semibold">-{task.stopLossPct}%</span></div>}

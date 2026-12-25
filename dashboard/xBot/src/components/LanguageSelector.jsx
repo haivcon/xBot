@@ -42,12 +42,7 @@ export default function LanguageSelector({ variant = 'header' }) {
         }
 
         // Change language — i18next-browser-languagedetector will persist to localStorage
-        i18n.changeLanguage(langCode).then(() => {
-            // Also explicitly store to ensure persistence
-            try { localStorage.setItem('xbot_dashboard_lang', langCode); } catch {}
-            // Force document lang attribute update
-            document.documentElement.lang = langCode;
-        });
+        i18n.changeLanguage(langCode);
 
         setOpen(false);
     }, [i18n, currentLang]);

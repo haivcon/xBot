@@ -1,3 +1,4 @@
+import dashboardI18n from '@/i18n';
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useOutletContext, useSearchParams } from 'react-router-dom';
@@ -247,7 +248,7 @@ function ToolCallCard({ toolCall, onAction }) {
             case 'price':
                 return (
                     <div className="flex items-center gap-2">
-                        <span className="font-semibold text-surface-100">${parsed.price?.toLocaleString(undefined, { maximumFractionDigits: 6 })}</span>
+                        <span className="font-semibold text-surface-100">${parsed.price?.toLocaleString(dashboardI18n.resolvedLanguage, { maximumFractionDigits: 6 })}</span>
                         {parsed.change !== 0 && (
                             <span className={`text-[10px] font-medium px-1.5 py-0.5 rounded-md ${
                                 parsed.change > 0 ? 'bg-emerald-500/10 text-emerald-400' : 'bg-red-500/10 text-red-400'
@@ -261,8 +262,8 @@ function ToolCallCard({ toolCall, onAction }) {
             case 'balance':
                 return (
                     <div className="flex items-center gap-2">
-                        {parsed.total != null && <span className="font-semibold text-surface-100">${parsed.total.toLocaleString(undefined, { maximumFractionDigits: 2 })}</span>}
-                        <span className="text-surface-200/30 text-[10px]">{parsed.tokens.length} token{parsed.tokens.length > 1 ? 's' : ''}</span>
+                        {parsed.total != null && <span className="font-semibold text-surface-100">${parsed.total.toLocaleString(dashboardI18n.resolvedLanguage, { maximumFractionDigits: 2 })}</span>}
+                        <span className="text-surface-200/30 text-[10px]">{parsed.tokens.length} {t('dashboard.ui.token')}{parsed.tokens.length > 1 ? 's' : ''}</span>
                     </div>
                 );
             case 'swap':
@@ -292,25 +293,25 @@ function ToolCallCard({ toolCall, onAction }) {
         const actions = [];
         if (parsed.type === 'price')
             actions.push(
-                { label: '💱 Swap', cmd: `Swap ${parsed.symbol || 'this token'}` },
-                { label: '🔔 Alert', cmd: `Set price alert for ${parsed.symbol || 'this token'}` },
-                { label: '🔬 Analyze', cmd: `Analyze token ${parsed.symbol || ''}` },
+                { label: "💱 " + t('dashboard.ui.swap'), cmd: `Swap ${parsed.symbol || 'this token'}` },
+                { label: "🔔 " + t('dashboard.ui.alert'), cmd: `Set price alert for ${parsed.symbol || 'this token'}` },
+                { label: "🔬 " + t('dashboard.ui.analyze'), cmd: `Analyze token ${parsed.symbol || ''}` },
             );
         else if (parsed.type === 'balance')
             actions.push(
-                { label: '💱 Swap', cmd: 'I want to swap tokens' },
-                { label: '📤 Transfer', cmd: 'Transfer tokens' },
-                { label: '📊 Portfolio', cmd: 'Show my portfolio' },
+                { label: "💱 " + t('dashboard.ui.swap'), cmd: 'I want to swap tokens' },
+                { label: "📤 " + t('dashboard.ui.transfer'), cmd: 'Transfer tokens' },
+                { label: "📊 " + t('dashboard.ui.portfolio'), cmd: 'Show my portfolio' },
             );
         else if (parsed.type === 'swap')
             actions.push(
-                { label: '💼 Balance', cmd: 'Check my wallet balance' },
-                { label: '📈 Price', cmd: `What is the price of ${parsed.toToken || 'this token'}?` },
+                { label: '💼 ' + t('dashboard.walletPage.balanceCol'), cmd: 'Check my wallet balance' },
+                { label: "📈 " + t('dashboard.ui.price'), cmd: `What is the price of ${parsed.toToken || 'this token'}?` },
             );
         else if (parsed.type === 'signals')
             actions.push(
-                { label: '🔬 Analyze top', cmd: 'Analyze the top signal token' },
-                { label: '💱 Swap', cmd: 'Swap into top signal token' },
+                { label: "🔬 " + t('dashboard.ui.analyzeTop'), cmd: 'Analyze the top signal token' },
+                { label: "💱 " + t('dashboard.ui.swap'), cmd: 'Swap into top signal token' },
             );
         if (actions.length === 0) return null;
         return (
@@ -534,7 +535,7 @@ function ChatBubble({ message, onRetry, onPin, isPinned, onFeedback, feedback, o
                         />
                         {message.engine && (
                             <span className="mt-1.5 block text-[9px] text-surface-200/25">
-                                Routed by 9Router · {message.engine}
+                                {t('dashboard.ui.routedBy9Router')} {message.engine}
                             </span>
                         )}
                     </>
@@ -647,7 +648,7 @@ function ConvItem({ conv, active, onLoad, onDelete, onRename, onPin, onShare, is
         if (diff < 3600000) return `${Math.floor(diff / 60000)}m`;
         if (diff < 86400000) return `${Math.floor(diff / 3600000)}h`;
         if (diff < 604800000) return `${Math.floor(diff / 86400000)}d`;
-        return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+        return d.toLocaleDateString(dashboardI18n.resolvedLanguage, { month: 'short', day: 'numeric' });
     };
     return (
         <div className={`relative rounded-xl transition-colors group
@@ -729,11 +730,11 @@ function PasteDetectionBanner({ type, onAction, onDismiss }) {
     const { t } = useTranslation();
     if (!type) return null;
     const actions = type === 'tx'
-        ? [{ label: '🔍 Check TX', action: 'tx' }]
+        ? [{ label: "🔍 " + t('dashboard.ui.checkTx'), action: 'tx' }]
         : [
-            { label: '🔬 Analyze', action: 'analyze' },
-            { label: '📋 Lookup', action: 'lookup' },
-            { label: '🛡️ Security', action: 'security' },
+            { label: "🔬 " + t('dashboard.ui.analyze'), action: 'analyze' },
+            { label: "📋 " + t('dashboard.ui.lookup'), action: 'lookup' },
+            { label: "🛡️ " + t('dashboard.ui.security'), action: 'security' },
         ];
     return (
         <div className="absolute bottom-full mb-1 left-0 right-0 z-10 bg-surface-800/95 backdrop-blur-xl border border-brand-500/20
@@ -798,29 +799,30 @@ function ToolCallSkeleton({ name }) {
 
 /* ─── Slash Command Palette ─── */
 const SLASH_COMMANDS = [
-    { cmd: '/swap', icon: '💱', label: 'Swap tokens', template: 'Swap 0.01 OKB to USDT' },
-    { cmd: '/balance', icon: '💰', label: 'Check wallet balance', template: 'Check my wallet balance' },
-    { cmd: '/price', icon: '📈', label: 'Token price', template: 'What is the price of OKB?' },
-    { cmd: '/analyze', icon: '🔬', label: 'Analyze token', template: 'Analyze token OKB' },
-    { cmd: '/signals', icon: '📡', label: 'Whale/KOL signals', template: 'Show whale buy signals' },
-    { cmd: '/trending', icon: '🔥', label: 'Top trending tokens', template: 'Show top trending tokens' },
-    { cmd: '/gas', icon: '⛽', label: 'Gas prices', template: 'What are current gas prices?' },
-    { cmd: '/portfolio', icon: '📊', label: 'Portfolio overview', template: 'Show my portfolio' },
-    { cmd: '/alert', icon: '🔔', label: 'Set price alert', template: 'Alert me when ETH goes above $4000' },
-    { cmd: '/transfer', icon: '📤', label: 'Transfer tokens', template: 'Transfer 10 USDT to ' },
-    { cmd: '/wallet', icon: '🔑', label: 'Create wallet', template: 'Create a new wallet' },
-    { cmd: '/compare', icon: '⚖️', label: 'Compare tokens', template: 'Compare OKB vs BNB vs ETH' },
-    { cmd: '/research', icon: '🧠', label: 'Deep research', template: 'Deep research ETH' },
+    { cmd: '/swap', icon: '💱', labelKey: 'dashboard.ui.swapTokens', template: 'Swap 0.01 OKB to USDT' },
+    { cmd: '/balance', icon: '💰', labelKey: 'dashboard.ui.checkBalance', template: 'Check my wallet balance' },
+    { cmd: '/price', icon: '📈', labelKey: 'dashboard.ui.tokenPrice', template: 'What is the price of OKB?' },
+    { cmd: '/analyze', icon: '🔬', labelKey: 'dashboard.chatPage.copilotAnalyze', template: 'Analyze token OKB' },
+    { cmd: '/signals', icon: '📡', labelKey: 'dashboard.ui.whaleSignals', template: 'Show whale buy signals' },
+    { cmd: '/trending', icon: '🔥', labelKey: 'widget.suggestTrending', template: 'Show top trending tokens' },
+    { cmd: '/gas', icon: '⛽', labelKey: 'widget.suggestGas', template: 'What are current gas prices?' },
+    { cmd: '/portfolio', icon: '📊', labelKey: 'dashboard.ui.portfolio', template: 'Show my portfolio' },
+    { cmd: '/alert', icon: '🔔', labelKey: 'dashboard.ui.setAlert', template: 'Alert me when ETH goes above $4000' },
+    { cmd: '/transfer', icon: '📤', labelKey: 'dashboard.ui.transferTokens', template: 'Transfer 10 USDT to ' },
+    { cmd: '/wallet', icon: '🔑', labelKey: 'dashboard.ui.createWallet', template: 'Create a new wallet' },
+    { cmd: '/compare', icon: '⚖️', labelKey: 'dashboard.ui.compare', template: 'Compare OKB vs BNB vs ETH' },
+    { cmd: '/research', icon: '🧠', labelKey: 'widget.suggestResearch', template: 'Deep research ETH' },
 
-    { cmd: '/security', icon: '🛡️', label: 'Token security', template: 'Check token security for ' },
+    { cmd: '/security', icon: '🛡️', labelKey: 'dashboard.ui.tokenSecurity', template: 'Check token security for ' },
 ];
 
 function SlashCommandPalette({ input, onSelect, isMobile }) {
+    const { t: tr } = useTranslation();
     const match = input.match(/^\/([\w-]*)$/);
     if (!match) return null;
     const query = match[1].toLowerCase();
     const filtered = SLASH_COMMANDS.filter(c =>
-        c.cmd.toLowerCase().includes(query) || c.label.toLowerCase().includes(query)
+        c.cmd.toLowerCase().includes(query) || tr(c.labelKey).toLowerCase().includes(query)
     ).slice(0, isMobile ? 6 : 10);
     if (filtered.length === 0) return null;
 
@@ -830,7 +832,7 @@ function SlashCommandPalette({ input, onSelect, isMobile }) {
             overflow-hidden ${isMobile ? 'max-h-[240px]' : 'max-h-[320px]'} overflow-y-auto custom-scrollbar`}>
             <div className="px-3 py-2 border-b border-white/5 flex items-center gap-2">
                 <Zap size={11} className="text-brand-400" />
-                <span className="text-[10px] text-surface-200/40 font-semibold uppercase tracking-wider">Commands</span>
+                <span className="text-[10px] text-surface-200/40 font-semibold uppercase tracking-wider">{tr('dashboard.ui.commands')}</span>
             </div>
             {filtered.map(c => (
                 <button key={c.cmd}
@@ -840,7 +842,7 @@ function SlashCommandPalette({ input, onSelect, isMobile }) {
                     <span className="text-base">{c.icon}</span>
                     <div className="flex-1 min-w-0">
                         <div className="text-xs font-semibold text-surface-100">{c.cmd}</div>
-                        <div className="text-[10px] text-surface-200/40 truncate">{c.label}</div>
+                        <div className="text-[10px] text-surface-200/40 truncate">{tr(c.labelKey)}</div>
                     </div>
                     <ChevronRight size={12} className="text-surface-200/20 group-hover:text-brand-400 transition-colors flex-shrink-0" />
                 </button>
@@ -1475,7 +1477,7 @@ export default function ChatPage() {
             hapticNotification('error');
             if (err.streamHandled) return;
             
-            let errMsg = err.message || 'Lỗi kết nối. Vui lòng thử lại sau.';
+            let errMsg = err.message || t('dashboard.ui.connectionFailed');
             const errLower = errMsg.toLowerCase();
             const isRateLimit = errMsg.includes('429') || errLower.includes('quota') || errLower.includes('rate limit') || errLower.includes('resource_exhausted') || errLower.includes('tokens per min');
             const isAuthError = errMsg.includes('401') || errMsg.includes('403') || errLower.includes('invalid api key') || errLower.includes('incorrect api key') || errLower.includes('unauthorized') || errLower.includes('api_key_invalid') || errLower.includes('authentication') || errLower.includes('permission denied');
@@ -1572,7 +1574,7 @@ export default function ChatPage() {
             if (slashMatch) {
                 const query = input.slice(1).toLowerCase();
                 const match = SLASH_COMMANDS.find(c =>
-                    c.cmd.toLowerCase().includes(query) || c.label.toLowerCase().includes(query)
+                    c.cmd.toLowerCase().includes(query) || t(c.labelKey).toLowerCase().includes(query)
                 );
                 if (match) {
                     setInput('');
@@ -1979,7 +1981,7 @@ export default function ChatPage() {
                     <div className="flex items-center gap-1">
                         <button onClick={startNewChat}
                             className="p-1.5 rounded-lg hover:bg-white/5 text-surface-200/50 hover:text-brand-400 transition-colors"
-                            title="New Chat">
+                            title={t('dashboard.ui.newChat')}>
                             <Plus size={14} />
                         </button>
                         <button onClick={() => setSidebarOpen(false)}
@@ -2467,7 +2469,7 @@ export default function ChatPage() {
                                 if (msg.role === 'assistant' && !msg.content && (!msg.toolCalls || msg.toolCalls.length === 0)) return null;
                                 // ── Compare result rendering ──
                                 if (msg.role === 'compare') {
-                                    if (!msg.content) return <div key={i} className="flex justify-center py-6"><div className="animate-pulse flex items-center gap-3 text-surface-200/40 text-xs"><Columns size={14} /> Comparing models...</div></div>;
+                                    if (!msg.content) return <div key={i} className="flex justify-center py-6"><div className="animate-pulse flex items-center gap-3 text-surface-200/40 text-xs"><Columns size={14} /> {t('dashboard.ui.comparingModels')}</div></div>;
                                     const { modelA, modelB } = msg.content;
                                     const shortName = (m) => (m?.model || '').replace('gemini-', '').replace('-preview', '');
                                     return (
@@ -2599,12 +2601,12 @@ export default function ChatPage() {
                     {messages.length === 0 && !loading && (
                         <div className={`flex gap-1.5 mb-2 animate-fadeIn ${isMobile ? 'overflow-x-auto pb-1 -mx-1 px-1 scrollbar-hide' : 'flex-wrap'}`}>
                             {[
-                                { label: '💰 Balance', cmd: 'Check my wallet balance' },
-                                { label: '📈 Top tokens', cmd: 'Show top trending tokens' },
-                                { label: '💱 Swap', cmd: 'I want to swap tokens' },
-                                { label: '📊 Analyze', cmd: 'Analyze OKB token' },
-                                { label: '📡 Signals', cmd: 'Show whale buy signals' },
-                                { label: '🔔 Alerts', cmd: 'Show my price alerts' },
+                                { label: '💰 ' + t('dashboard.walletPage.balanceCol'), cmd: 'Check my wallet balance' },
+                                { label: "📈 " + t('dashboard.ui.topTokens'), cmd: 'Show top trending tokens' },
+                                { label: "💱 " + t('dashboard.ui.swap'), cmd: 'I want to swap tokens' },
+                                { label: "📊 " + t('dashboard.ui.analyze'), cmd: 'Analyze OKB token' },
+                                { label: "📡 " + t('dashboard.ui.signals'), cmd: 'Show whale buy signals' },
+                                { label: "🔔 " + t('dashboard.ui.alerts'), cmd: 'Show my price alerts' },
                             ].map(chip => (
                                 <button key={chip.cmd}
                                     onClick={() => sendMessage(chip.cmd)}
@@ -2636,8 +2638,8 @@ export default function ChatPage() {
                         {/* U7: Session token counter */}
                         {(sessionTokens.sent > 0 || sessionTokens.received > 0) && (
                             <div className="flex items-center gap-1.5 text-[9px] text-surface-200/25 flex-shrink-0">
-                                <span>↑{sessionTokens.sent.toLocaleString()}</span>
-                                <span>↓{sessionTokens.received.toLocaleString()}</span>
+                                <span>↑{sessionTokens.sent.toLocaleString(dashboardI18n.resolvedLanguage)}</span>
+                                <span>↓{sessionTokens.received.toLocaleString(dashboardI18n.resolvedLanguage)}</span>
                                 <span className="text-surface-200/15">{t('dashboard.chatPage.tokenUnit', 'tok')}</span>
                             </div>
                         )}
@@ -2727,7 +2729,7 @@ export default function ChatPage() {
                                     ? 'bg-red-500/20 text-red-400 border border-red-500/30 animate-pulse'
                                     : 'hover:bg-white/5 text-surface-200/30 hover:text-surface-200/60'
                                 }`}
-                                title={isListening ? 'Stop' : t('dashboard.chatPage.voiceHint', 'Voice input')}>
+                                title={isListening ? t('dashboard.ui.stop') : t('dashboard.chatPage.voiceHint', 'Voice input')}>
                                 {isListening ? <MicOff size={isMobile ? 18 : 16} /> : <Mic size={isMobile ? 18 : 16} />}
                             </button>
                         )}
@@ -2899,7 +2901,7 @@ export default function ChatPage() {
                                                                     <span className="mt-1 flex flex-wrap gap-1">
                                                                         {capabilityBadges.vision && <span className="rounded bg-emerald-500/10 px-1 py-0.5 text-[8px] text-emerald-300/70">👁 {t('dashboard.chatPage.capabilityVision', 'Vision')}</span>}
                                                                         {capabilityBadges.reasoning && <span className="rounded bg-purple-500/10 px-1 py-0.5 text-[8px] text-purple-300/70">🧠 {t('dashboard.chatPage.capabilityReasoning', 'Reasoning')}</span>}
-                                                                        {Number(m.contextLength || 0) > 0 && <span className="rounded bg-white/5 px-1 py-0.5 text-[8px] text-surface-200/40">{Number(m.contextLength).toLocaleString()} ctx</span>}
+                                                                        {Number(m.contextLength || 0) > 0 && <span className="rounded bg-white/5 px-1 py-0.5 text-[8px] text-surface-200/40">{Number(m.contextLength).toLocaleString(dashboardI18n.resolvedLanguage)} ctx</span>}
                                                                         {m.category && <span className="rounded bg-white/5 px-1 py-0.5 text-[8px] text-surface-200/40">{m.category}</span>}
                                                                         {Object.entries(m.capabilities || {}).filter(([, enabled]) => enabled === true).slice(0, 3).map(([capability]) => <span key={capability} className="rounded bg-emerald-500/10 px-1 py-0.5 text-[8px] text-emerald-300/60">{capability}</span>)}
                                                                     </span>
@@ -3100,7 +3102,7 @@ export default function ChatPage() {
                                         }}
                                         id="share-copy-btn"
                                         className="px-4 py-2.5 rounded-xl bg-brand-500/20 border border-brand-500/20 text-brand-400 text-xs font-semibold hover:bg-brand-500/30 transition-colors flex-shrink-0"
-                                    >Copy</button>
+                                    >{t('dashboard.ui.copy')}</button>
                                 </div>
                                 <div className="flex items-center gap-3 pt-1">
                                     <a href={shareModal.url} target="_blank" rel="noopener noreferrer"

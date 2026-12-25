@@ -1,3 +1,4 @@
+import dashboardI18n from '@/i18n';
 import { useState, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import api from '@/api/client';
@@ -97,7 +98,7 @@ export default function CandlestickChart({ chainIndex, tokenAddress, symbol }) {
                 {hovered ? (
                     <>
                         <span className="text-surface-200/30">
-                            {new Date(hovered.t).toLocaleString('en-GB', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}
+                            {new Date(hovered.t).toLocaleString(dashboardI18n.resolvedLanguage, { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}
                         </span>
                         <span className="text-surface-200/40">O <b className="text-surface-100">{formatPrice(hovered.o)}</b></span>
                         <span className="text-surface-200/40">H <b className="text-emerald-400">{formatPrice(hovered.h)}</b></span>

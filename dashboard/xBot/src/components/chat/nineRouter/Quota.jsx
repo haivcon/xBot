@@ -1,3 +1,4 @@
+import dashboardI18n from '@/i18n';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Gauge, RefreshCw } from 'lucide-react';
@@ -69,7 +70,7 @@ export default function Quota({ connections }) {
                                             </div>
                                             <div className="mt-1 flex justify-between text-[8px] text-surface-200/35">
                                                 <span>{row.unlimited ? t('dashboard.chatPage.unlimitedQuota', 'Unlimited') : row.total > 0 ? `${formatNumber(row.remaining)} / ${formatNumber(row.total)} remaining` : ''}</span>
-                                                {resetAt && <span>{t('dashboard.chatPage.quotaResets', 'Resets')} {new Date(resetAt).toLocaleString()}</span>}
+                                                {resetAt && <span>{t('dashboard.chatPage.quotaResets', 'Resets')} {new Date(resetAt).toLocaleString(dashboardI18n.resolvedLanguage)}</span>}
                                             </div>
                                         </div>
                                     );

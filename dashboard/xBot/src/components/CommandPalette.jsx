@@ -70,7 +70,7 @@ export default function CommandPalette({ open, onClose }) {
     if (!open) return null;
 
     return (
-        <div className="fixed inset-0 z-[999] flex items-start justify-center pt-[20vh]" role="dialog" aria-modal="true" aria-label="Command Palette">
+        <div className="fixed inset-0 z-[999] flex items-start justify-center pt-[20vh]" role="dialog" aria-modal="true" aria-label={t('dashboard.ui.commandPalette')}>
             <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={onClose} />
             <div className="relative w-[90vw] max-w-lg bg-surface-800 border border-white/10 rounded-2xl shadow-2xl shadow-black/50 overflow-hidden animate-[fadeIn_0.15s_ease]">
                 {/* Search input */}
@@ -82,10 +82,10 @@ export default function CommandPalette({ open, onClose }) {
                         onChange={e => setQuery(e.target.value)}
                         placeholder={t('dashboard.common.searchPages', 'Search pages...')}
                         className="flex-1 bg-transparent text-surface-100 placeholder:text-surface-200/30 outline-none text-sm"
-                        aria-label="Search pages"
+                        aria-label={t('dashboard.ui.searchPages')}
                     />
                     <kbd className="hidden sm:inline-flex px-1.5 py-0.5 text-[10px] text-surface-200/30 bg-white/5 border border-white/10 rounded font-mono">ESC</kbd>
-                    <button onClick={onClose} className="p-1 rounded-lg hover:bg-white/10 text-surface-200/40 lg:hidden" aria-label="Close">
+                    <button onClick={onClose} className="p-1 rounded-lg hover:bg-white/10 text-surface-200/40 lg:hidden" aria-label={t('dashboard.ui.close')}>
                         <X size={16} />
                     </button>
                 </div>

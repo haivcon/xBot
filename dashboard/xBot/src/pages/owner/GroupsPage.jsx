@@ -338,7 +338,7 @@ function GroupDetailModal({ group, onClose, onDelete, onRefresh }) {
                                         {t('dashboard.groupDetail.sendBtn') || 'Send Message'}
                                     </button>
                                     <p className="text-[10px] text-surface-200/30 mt-1">
-                                        Telegram: {'<b> <i> <u> <s> <code> <pre> <a> <blockquote>'} • h1-h6 → bold, p → newline
+                                        Telegram: {'<b> <i> <u> <s> <code> <pre> <a> <blockquote>'} {t('dashboard.ui.htmlFormatting')}
                                     </p>
                                     {msgSent && <p className="text-xs text-emerald-400">✅ {t('dashboard.groupDetail.msgSent') || 'Message sent!'}</p>}
                                 </div>
@@ -437,13 +437,13 @@ function GroupCard({ group, onClick, onSync }) {
             </div>
 
             <div className="flex items-center gap-4 text-xs text-surface-200/50">
-                <button onClick={handleSync} className="flex items-center gap-1 hover:text-brand-400 transition-colors" title="Sync members">
+                <button onClick={handleSync} className="flex items-center gap-1 hover:text-brand-400 transition-colors" title={t('dashboard.ui.syncMembers')}>
                     {syncing ? <Loader2 size={12} className="animate-spin" /> : <UsersIcon size={12} />}
                     <span>{group.memberCount || '?'} {t('dashboard.groups.members')}</span>
                 </button>
                 {group.lang && <span>{LANG_FLAGS[group.lang] || group.lang}</span>}
-                {group.hasRules && <FileText size={11} className="text-surface-200/25" title="Has rules" />}
-                {group.hasBlacklist && <Ban size={11} className="text-surface-200/25" title="Has filters" />}
+                {group.hasRules && <FileText size={11} className="text-surface-200/25" title={t('dashboard.ui.hasRules')} />}
+                {group.hasBlacklist && <Ban size={11} className="text-surface-200/25" title={t('dashboard.ui.hasFilters')} />}
             </div>
 
             <div className="flex items-center justify-between mt-3 pt-2 border-t border-white/5">
@@ -654,12 +654,12 @@ export default function GroupsPage() {
                         {/* Formatting toolbar */}
                         <div className="flex gap-1">
                             {[
-                                { tag: 'b', label: 'B', title: 'Bold' },
-                                { tag: 'i', label: 'I', title: 'Italic' },
-                                { tag: 'u', label: 'U', title: 'Underline' },
-                                { tag: 'code', label: '</>', title: 'Code' },
-                                { tag: 'pre', label: 'P', title: 'Preformatted' },
-                                { tag: 's', label: 'S̶', title: 'Strikethrough' },
+                                { tag: 'b', label: 'B', title: t('dashboard.groupDetail.fmtBold') },
+                                { tag: 'i', label: 'I', title: t('dashboard.groupDetail.fmtItalic') },
+                                { tag: 'u', label: 'U', title: t('dashboard.groupDetail.fmtUnderline') },
+                                { tag: 'code', label: '</>', title: t('dashboard.groupDetail.fmtCode') },
+                                { tag: 'pre', label: 'P', title: t('dashboard.groupDetail.fmtPre') },
+                                { tag: 's', label: 'S̶', title: t('dashboard.groupDetail.fmtStrike') },
                             ].map(btn => (
                                 <button key={btn.tag} onClick={() => insertBroadcastTag(btn.tag)} title={btn.title}
                                     className="px-2 py-1 rounded text-xs font-bold text-surface-200/50 hover:text-surface-100 hover:bg-white/5 border border-white/5 transition-all">

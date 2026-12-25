@@ -610,10 +610,10 @@ export default function MiniGamesPage() {
                     {activeGame === 'memory' && (
                         <div className="text-center space-y-4">
                             <h3 className="text-sm font-bold text-surface-100">🃏 {t('dashboard.miniGamesPage.memory')}</h3>
-                            {!result && <button onClick={() => initGame('memory')} className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-indigo-500 to-blue-500 text-white text-sm font-semibold shadow-lg">Start</button>}
+                            {!result && <button onClick={() => initGame('memory')} className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-indigo-500 to-blue-500 text-white text-sm font-semibold shadow-lg">{t('dashboard.ui.start')}</button>}
                             {result?.type === 'memory' && (
                                 <div className="max-w-[280px] mx-auto space-y-3">
-                                    <p className="text-[11px] text-surface-200/50">Moves: {result.moves} | Pairs: {result.cards.filter(c => c.matched).length / 2}/{MEMORY_ICONS.length}</p>
+                                    <p className="text-[11px] text-surface-200/50">{t('dashboard.ui.moves')} {result.moves} | {t('dashboard.ui.pairs')} {result.cards.filter(c => c.matched).length / 2}/{MEMORY_ICONS.length}</p>
                                     <div className="grid grid-cols-4 gap-2">
                                         {result.cards.map((c, i) => (
                                             <button key={i} onClick={() => flipMemory(i)}
@@ -622,8 +622,8 @@ export default function MiniGamesPage() {
                                             </button>
                                         ))}
                                     </div>
-                                    {result.won && <><p className="text-emerald-400 font-bold animate-pulse">🎉 {t('dashboard.miniGamesPage.youWin')} ({result.moves} moves)</p>
-                                        <button onClick={() => initGame('memory')} className="text-sm text-brand-400 font-bold hover:underline">Play Again</button></>}
+                                    {result.won && <><p className="text-emerald-400 font-bold animate-pulse">🎉 {t('dashboard.miniGamesPage.youWin')} ({result.moves} {t('dashboard.ui.movesLabel')})</p>
+                                        <button onClick={() => initGame('memory')} className="text-sm text-brand-400 font-bold hover:underline">{t('dashboard.ui.playAgain')}</button></>}
                                 </div>
                             )}
                         </div>
@@ -633,10 +633,10 @@ export default function MiniGamesPage() {
                     {activeGame === 'mines' && (
                         <div className="text-center space-y-4">
                             <h3 className="text-sm font-bold text-surface-100">💣 {t('dashboard.miniGamesPage.mines')}</h3>
-                            {!result && <button onClick={() => initGame('mines')} className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 text-white text-sm font-semibold shadow-lg">Start</button>}
+                            {!result && <button onClick={() => initGame('mines')} className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 text-white text-sm font-semibold shadow-lg">{t('dashboard.ui.start')}</button>}
                             {result?.type === 'mines' && (
                                 <div className="max-w-[320px] mx-auto space-y-3">
-                                    <p className="text-[11px] text-surface-200/50">💣 {result.mineCount} mines | Moves: {result.moves}</p>
+                                    <p className="text-[11px] text-surface-200/50">💣 {result.mineCount} {t('dashboard.ui.mines')} | {t('dashboard.ui.moves')} {result.moves}</p>
                                     <div className="grid grid-cols-8 gap-[2px] p-2 bg-surface-900 rounded-xl border border-white/5">
                                         {result.board.map((c, i) => (
                                             <button key={i} onClick={() => revealMine(i)} disabled={result.gameOver}
@@ -647,7 +647,7 @@ export default function MiniGamesPage() {
                                     </div>
                                     {result.won && <p className="text-emerald-400 font-bold">🎉 {t('dashboard.miniGamesPage.youWin')}</p>}
                                     {result.gameOver && !result.won && <p className="text-red-400 font-bold">💥 BOOM! {t('dashboard.miniGamesPage.youLose')}</p>}
-                                    {result.gameOver && <button onClick={() => initGame('mines')} className="px-4 py-2 mt-2 bg-white/10 rounded-lg hover:bg-white/20 text-sm transition-all">Play Again</button>}
+                                    {result.gameOver && <button onClick={() => initGame('mines')} className="px-4 py-2 mt-2 bg-white/10 rounded-lg hover:bg-white/20 text-sm transition-all">{t('dashboard.ui.playAgain')}</button>}
                                 </div>
                             )}
                         </div>
@@ -657,10 +657,10 @@ export default function MiniGamesPage() {
                     {activeGame === 'treasure' && (
                         <div className="text-center space-y-4">
                             <h3 className="text-sm font-bold text-surface-100">📦 {t('dashboard.miniGamesPage.treasure')}</h3>
-                            {!result && <button onClick={() => initGame('treasure')} className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-yellow-600 to-orange-500 text-white text-sm font-semibold shadow-lg">Start Hunt</button>}
+                            {!result && <button onClick={() => initGame('treasure')} className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-yellow-600 to-orange-500 text-white text-sm font-semibold shadow-lg">{t('dashboard.ui.startHunt')}</button>}
                             {result?.type === 'treasure' && (
                                 <div className="max-w-[220px] mx-auto space-y-3">
-                                    <p className="text-[11px] text-surface-200/50">Tries: {result.tries}/{result.maxTries}</p>
+                                    <p className="text-[11px] text-surface-200/50">{t('dashboard.ui.tries')} {result.tries}/{result.maxTries}</p>
                                     <div className="grid grid-cols-3 gap-2">
                                         {result.chests.map((c, i) => (
                                             <button key={i} onClick={() => revealTreasure(i)} disabled={result.gameOver || c.opened}
@@ -671,7 +671,7 @@ export default function MiniGamesPage() {
                                     </div>
                                     {result.won && <p className="text-emerald-400 font-bold animate-bounce mt-4">🎉 {t('dashboard.miniGamesPage.youWin')}</p>}
                                     {result.gameOver && !result.won && <p className="text-red-400 font-bold">{t('dashboard.miniGamesPage.youLose')}</p>}
-                                    {result.gameOver && <button onClick={() => initGame('treasure')} className="px-4 py-2 mt-2 bg-white/10 rounded-lg hover:bg-white/20 text-sm">Play Again</button>}
+                                    {result.gameOver && <button onClick={() => initGame('treasure')} className="px-4 py-2 mt-2 bg-white/10 rounded-lg hover:bg-white/20 text-sm">{t('dashboard.ui.playAgain')}</button>}
                                 </div>
                             )}
                         </div>
@@ -681,7 +681,7 @@ export default function MiniGamesPage() {
                     {activeGame === 'gomoku' && (
                         <div className="text-center space-y-4">
                             <h3 className="text-sm font-bold text-surface-100">⚪ {t('dashboard.miniGamesPage.gomoku')}</h3>
-                            {!result && <button onClick={() => initGame('gomoku')} className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-slate-600 to-slate-800 text-white text-sm font-semibold shadow-lg">Start Gomoku</button>}
+                            {!result && <button onClick={() => initGame('gomoku')} className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-slate-600 to-slate-800 text-white text-sm font-semibold shadow-lg">{t('dashboard.ui.startGomoku')}</button>}
                             {result?.type === 'gomoku' && (
                                 <div className="space-y-3">
                                     <p className="text-[11px] text-surface-200/50">{result.winner ? (result.winner === 'X' ? '🎉 ' + t('dashboard.miniGamesPage.youWin') : '🤖 ' + t('dashboard.miniGamesPage.youLose')) : '⚫ You (X) vs 🤖 Bot (O)'}</p>
@@ -696,7 +696,7 @@ export default function MiniGamesPage() {
                                             ))}
                                         </div>
                                     </div>
-                                    {result.winner && <button onClick={() => initGame('gomoku')} className="px-4 py-2 mt-2 bg-white/10 rounded-lg hover:bg-white/20 text-sm">Play Again</button>}
+                                    {result.winner && <button onClick={() => initGame('gomoku')} className="px-4 py-2 mt-2 bg-white/10 rounded-lg hover:bg-white/20 text-sm">{t('dashboard.ui.playAgain')}</button>}
                                 </div>
                             )}
                         </div>
@@ -706,7 +706,7 @@ export default function MiniGamesPage() {
                     {activeGame === 'sudoku' && (
                         <div className="text-center space-y-4">
                             <h3 className="text-sm font-bold text-surface-100">🔢 {t('dashboard.miniGamesPage.sudoku')}</h3>
-                            {!result && <button onClick={() => initGame('sudoku')} className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-blue-500 text-white text-sm font-semibold shadow-lg">Start Sudoku</button>}
+                            {!result && <button onClick={() => initGame('sudoku')} className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-blue-500 text-white text-sm font-semibold shadow-lg">{t('dashboard.ui.startSudoku')}</button>}
                             {result?.type === 'sudoku' && (
                                 <div className="max-w-[340px] mx-auto space-y-3">
                                     <p className="text-[11px] text-surface-200/50">{result.completed ? '🎉 ' + t('dashboard.miniGamesPage.correct') : `Errors: ${result.errors}`}</p>
@@ -739,7 +739,7 @@ export default function MiniGamesPage() {
                                             ))}
                                         </div>
                                     )}
-                                    {result.completed && <button onClick={() => initGame('sudoku')} className="px-4 py-2 mt-2 bg-white/10 rounded-lg hover:bg-white/20 text-sm">Play Again</button>}
+                                    {result.completed && <button onClick={() => initGame('sudoku')} className="px-4 py-2 mt-2 bg-white/10 rounded-lg hover:bg-white/20 text-sm">{t('dashboard.ui.playAgain')}</button>}
                                 </div>
                             )}
                         </div>
@@ -749,7 +749,7 @@ export default function MiniGamesPage() {
                     {activeGame === 'chess' && (
                         <div className="text-center space-y-4">
                             <h3 className="text-sm font-bold text-surface-100">♟️ {t('dashboard.miniGamesPage.chess')}</h3>
-                            {!result && <button onClick={() => initGame('chess')} className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-zinc-500 to-zinc-700 text-white text-sm font-semibold shadow-lg">Start Game</button>}
+                            {!result && <button onClick={() => initGame('chess')} className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-zinc-500 to-zinc-700 text-white text-sm font-semibold shadow-lg">{t('dashboard.ui.startGame')}</button>}
                             {result?.type === 'chess' && (
                                 <div className="max-w-[320px] mx-auto space-y-3">
                                     <p className="text-[11px] text-surface-200/50">
@@ -815,7 +815,7 @@ export default function MiniGamesPage() {
                                     {result.status !== 'playing' && (
                                         <div className="space-y-2">
                                             <p className={`text-sm font-bold ${result.status === 'won' ? 'text-emerald-400' : 'text-red-400'}`}>{result.message}</p>
-                                            <button onClick={() => initGame('chess')} className="px-4 py-2 bg-white/10 rounded-lg hover:bg-white/20 text-sm">Play Again</button>
+                                            <button onClick={() => initGame('chess')} className="px-4 py-2 bg-white/10 rounded-lg hover:bg-white/20 text-sm">{t('dashboard.ui.playAgain')}</button>
                                         </div>
                                     )}
                                 </div>
@@ -827,7 +827,7 @@ export default function MiniGamesPage() {
                     {activeGame === 'randNumber' && (
                         <div className="text-center space-y-4">
                             <h3 className="text-sm font-bold text-surface-100">💯 {t('dashboard.miniGamesPage.randNumber')}</h3>
-                            <button onClick={() => playQuick('randNumber')} disabled={animating} className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-teal-500 text-white text-sm font-semibold shadow-lg">Generate (1-100)</button>
+                            <button onClick={() => playQuick('randNumber')} disabled={animating} className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-teal-500 text-white text-sm font-semibold shadow-lg">{t('dashboard.ui.generate1100')}</button>
                             {result?.type === 'randNumber' && !animating && (
                                 <div className="p-6 bg-surface-900 rounded-2xl animate-in zoom-in mt-4 shadow-inner">
                                     <p className="text-6xl font-black text-cyan-400 drop-shadow-[0_0_15px_rgba(34,211,238,0.5)]">{result.value}</p>
@@ -840,7 +840,7 @@ export default function MiniGamesPage() {
                     {activeGame === 'randChoice' && (
                         <div className="text-center space-y-4">
                             <h3 className="text-sm font-bold text-surface-100">🎯 {t('dashboard.miniGamesPage.randChoice')}</h3>
-                            <button onClick={() => playQuick('randChoice')} disabled={animating} className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-fuchsia-500 to-pink-500 text-white text-sm font-semibold shadow-lg">Pick Random</button>
+                            <button onClick={() => playQuick('randChoice')} disabled={animating} className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-fuchsia-500 to-pink-500 text-white text-sm font-semibold shadow-lg">{t('dashboard.ui.pickRandom')}</button>
                             {result?.type === 'randChoice' && !animating && (
                                 <div className="p-6 bg-surface-900 rounded-2xl animate-in zoom-in mt-4 border border-fuchsia-500/20 shadow-[0_0_20px_rgba(217,70,239,0.15)]">
                                     <p className="text-3xl font-black text-fuchsia-400">{result.value}</p>

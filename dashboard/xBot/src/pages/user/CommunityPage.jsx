@@ -1,3 +1,4 @@
+import dashboardI18n from '@/i18n';
 import { useState, useEffect, useMemo, useRef, useCallback, lazy, Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -956,7 +957,7 @@ function MyProfileView() {
                                         </div>
                                         <div className="flex-1 min-w-0">
                                             <p className="text-[10px] text-surface-200/40 truncate">{s.label}</p>
-                                            <p className="text-lg font-bold text-surface-100 leading-tight">{s.value.toLocaleString()}</p>
+                                            <p className="text-lg font-bold text-surface-100 leading-tight">{s.value.toLocaleString(dashboardI18n.resolvedLanguage)}</p>
                                         </div>
                                     </div>
                                     {/* #7 Progress Bar */}
@@ -1174,7 +1175,7 @@ function CommentSection({ postId }) {
     return (
         <div className="mt-3 pt-3 border-t border-white/[0.04] space-y-2.5">
             {loading ? (
-                <div className="flex items-center gap-2 text-[10px] text-surface-200/20"><Loader2 size={10} className="animate-spin" /> Loading comments...</div>
+                <div className="flex items-center gap-2 text-[10px] text-surface-200/20"><Loader2 size={10} className="animate-spin" /> {t('dashboard.ui.loadingComments')}</div>
             ) : (
                 <>
                     {comments.map(c => (
@@ -1191,7 +1192,7 @@ function CommentSection({ postId }) {
                             </div>
                         </div>
                     ))}
-                    {comments.length === 0 && <p className="text-[10px] text-surface-200/15 text-center py-1">No comments yet</p>}
+                    {comments.length === 0 && <p className="text-[10px] text-surface-200/15 text-center py-1">{t('dashboard.ui.noCommentsYet')}</p>}
                 </>
             )}
             <div className="flex items-center gap-2 mt-1">
@@ -1199,7 +1200,7 @@ function CommentSection({ postId }) {
                     value={text}
                     onChange={e => setText(e.target.value)}
                     onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); submit(); } }}
-                    placeholder="Add a comment..."
+                    placeholder={t('dashboard.ui.addAComment')}
                     className="flex-1 bg-surface-900/50 border border-white/[0.06] rounded-xl px-3 py-1.5 text-[11px] text-surface-100 outline-none placeholder:text-surface-200/15 focus:border-brand-500/20 transition-colors"
                 />
                 <button onClick={submit} disabled={!text.trim() || submitting} className="p-1.5 rounded-lg bg-brand-500/20 text-brand-400 hover:bg-brand-500/30 disabled:opacity-20 transition-colors">

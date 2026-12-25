@@ -8,9 +8,9 @@ import {
 } from 'lucide-react';
 
 const TABS = [
-    { key: 'trending', label: '🔥 Trending', sortBy: '2', icon: Flame },
-    { key: 'volume', label: '📊 Volume', sortBy: '3', icon: BarChart3 },
-    { key: 'marketcap', label: '💎 Market Cap', sortBy: '5', icon: DollarSign },
+    { key: 'trending', emoji: '🔥', labelKey: 'dashboard.ui.trending', sortBy: '2', icon: Flame },
+    { key: 'volume', emoji: '📊', labelKey: 'dashboard.ui.volume', sortBy: '3', icon: BarChart3 },
+    { key: 'marketcap', emoji: '💎', labelKey: 'dashboard.ui.marketCap', sortBy: '5', icon: DollarSign },
 ];
 
 const CHAINS = [
@@ -74,8 +74,8 @@ export default function DiscoveryPage() {
                         <Trophy size={20} className="text-amber-400" />
                     </div>
                     <div>
-                        <h1 className="text-xl font-bold text-surface-100">🔍 Token Discovery</h1>
-                        <p className="text-xs text-surface-200/40">Trending · Volume · Market Cap Rankings</p>
+                        <h1 className="text-xl font-bold text-surface-100">{t('dashboard.ui.tokenDiscovery')}</h1>
+                        <p className="text-xs text-surface-200/40">{t('dashboard.ui.trendingVolumeMarketCapRankings')}</p>
                     </div>
                 </div>
                 <button onClick={loadTokens} disabled={loading}
@@ -94,7 +94,7 @@ export default function DiscoveryPage() {
                                 ? 'bg-brand-500/20 text-brand-300 font-semibold shadow-sm'
                                 : 'text-surface-200/50 hover:text-surface-200/80'}`}>
                             <Icon size={13} />
-                            {tab.label}
+                            {tab.emoji} {t(tab.labelKey)}
                         </button>
                     );
                 })}
@@ -102,7 +102,7 @@ export default function DiscoveryPage() {
 
             {/* Filters */}
             <div className="flex gap-2 flex-wrap items-center">
-                <span className="text-[10px] text-surface-200/30 uppercase tracking-wider font-semibold">Chain:</span>
+                <span className="text-[10px] text-surface-200/30 uppercase tracking-wider font-semibold">{t('dashboard.ui.chain')}:</span>
                 {CHAINS.map(c => (
                     <button key={c.value} onClick={() => setChain(c.value)}
                         className={`px-2.5 py-1 text-[11px] rounded-lg border transition-all ${chain === c.value
@@ -112,7 +112,7 @@ export default function DiscoveryPage() {
                     </button>
                 ))}
                 <div className="w-px h-4 bg-white/10 mx-1" />
-                <span className="text-[10px] text-surface-200/30 uppercase tracking-wider font-semibold">Time:</span>
+                <span className="text-[10px] text-surface-200/30 uppercase tracking-wider font-semibold">{t('dashboard.ui.time')}:</span>
                 {TIMEFRAMES.map(tf => (
                     <button key={tf.value} onClick={() => setTimeFrame(tf.value)}
                         className={`px-2.5 py-1 text-[11px] rounded-lg border transition-all ${timeFrame === tf.value
@@ -131,18 +131,18 @@ export default function DiscoveryPage() {
             ) : tokens.length === 0 ? (
                 <div className="glass-card p-12 text-center">
                     <Search size={32} className="text-amber-400/30 mx-auto mb-3" />
-                    <p className="text-sm text-surface-200/40">No tokens found for this filter</p>
+                    <p className="text-sm text-surface-200/40">{t('dashboard.ui.noTokensFoundForThisFilter')}</p>
                 </div>
             ) : (
                 <div className="glass-card overflow-hidden">
                     {/* Table Header */}
                     <div className="grid grid-cols-12 gap-2 px-4 py-2.5 border-b border-white/5 text-[10px] text-surface-200/30 uppercase tracking-wider font-semibold">
                         <span className="col-span-1">#</span>
-                        <span className="col-span-3">Token</span>
-                        <span className="col-span-2 text-right">Price</span>
+                        <span className="col-span-3">{t('dashboard.ui.token')}</span>
+                        <span className="col-span-2 text-right">{t('dashboard.ui.price')}</span>
                         <span className="col-span-2 text-right">24h</span>
-                        <span className="col-span-2 text-right">Volume</span>
-                        <span className="col-span-2 text-right">MCap</span>
+                        <span className="col-span-2 text-right">{t('dashboard.ui.volume')}</span>
+                        <span className="col-span-2 text-right">{t('dashboard.ui.marketCap')}</span>
                     </div>
                     {/* Rows */}
                     <div className="divide-y divide-white/3">

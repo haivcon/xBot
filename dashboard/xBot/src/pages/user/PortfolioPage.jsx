@@ -49,6 +49,7 @@ const CHAIN_NAMES = {
 // DeFi Positions Tab Component
 // ═══════════════════════════════════════
 function DefiPositionsTab({ wallets, t }) {
+    const { t: tr } = useTranslation();
     const [loading, setLoading] = useState(false);
     const [positions, setPositions] = useState([]);
     const [totalDefiValue, setTotalDefiValue] = useState(0);
@@ -139,7 +140,7 @@ function DefiPositionsTab({ wallets, t }) {
                     <div>
                         <p className="text-[10px] text-surface-200/40 uppercase tracking-widest font-semibold">{t('dashboard.portfolioPage.defiValue', 'DeFi Value')}</p>
                         <p className="text-2xl font-bold text-surface-100">{formatUSD(totalDefiValue)}</p>
-                        <p className="text-[10px] text-surface-200/40 mt-0.5">{positions.length} protocol{positions.length !== 1 ? 's' : ''}</p>
+                        <p className="text-[10px] text-surface-200/40 mt-0.5">{positions.length} {tr('dashboard.ui.protocol')}{positions.length !== 1 ? 's' : ''}</p>
                     </div>
                     <button onClick={loadDefiPositions} className="p-2 rounded-lg bg-surface-800/40 border border-white/5 hover:border-white/10 text-surface-200/50 hover:text-emerald-400 transition-all">
                         <RefreshCw size={14} />
@@ -168,7 +169,7 @@ function DefiPositionsTab({ wallets, t }) {
                                     <p className="text-sm font-semibold text-surface-100 truncate">{p.platformName || 'Unknown Protocol'}</p>
                                     <div className="flex items-center gap-1.5 mt-0.5">
                                         <span className="text-[10px] px-1.5 py-0.5 rounded bg-surface-700/50 text-surface-200/50">{chain}</span>
-                                        <span className="text-[10px] text-surface-200/30 truncate">via {p._walletName}</span>
+                                        <span className="text-[10px] text-surface-200/30 truncate">{tr('dashboard.ui.via')} {p._walletName}</span>
                                     </div>
                                 </div>
                                 <div className="text-right mr-1">
@@ -190,19 +191,19 @@ function DefiPositionsTab({ wallets, t }) {
                                         </div>
                                         <div className="flex items-center gap-1.5">
                                             <Layers size={12} className="text-cyan-400" />
-                                            <span className="text-surface-200/40">Chain:</span>
+                                            <span className="text-surface-200/40">{tr('dashboard.ui.chain')}:</span>
                                             <span className="text-surface-200/70">{chain} (#{p.chainIndex})</span>
                                         </div>
                                     </div>
                                     <div className="flex items-center gap-1.5 text-[11px]">
                                         <Wallet size={12} className="text-amber-400" />
-                                        <span className="text-surface-200/40">Wallet:</span>
+                                        <span className="text-surface-200/40">{tr('dashboard.ui.wallet')}:</span>
                                         <span className="text-surface-200/70 font-mono text-[9px]">
                                             {p._walletAddr ? `${p._walletAddr.slice(0, 8)}...${p._walletAddr.slice(-4)}` : '?'}
                                         </span>
                                     </div>
                                     <p className="text-[10px] text-surface-200/25 italic">
-                                        💡 Use AI chat for detail: "chi tiết vị thế DeFi platform:{p.analysisPlatformId} chain:{p.chainIndex}"
+                                        💡 {tr('dashboard.ui.defiHelp')} · platform:{p.analysisPlatformId} chain:{p.chainIndex}
                                     </p>
                                 </div>
                             )}
@@ -325,7 +326,7 @@ export default function PortfolioPage() {
             <div className="glass-card p-6 bg-gradient-to-br from-brand-500/5 to-emerald-500/5">
                 <p className="text-xs text-surface-200/40 uppercase tracking-widest font-semibold mb-1">{t('dashboard.portfolioPage.totalValue')}</p>
                 <p className="text-3xl font-bold text-surface-100">{formatUSD(totalValue)}</p>
-                <p className="text-xs text-surface-200/40 mt-1">{wallets.length} wallet{wallets.length !== 1 ? 's' : ''} · {allTokens.length} token{allTokens.length !== 1 ? 's' : ''}</p>
+                <p className="text-xs text-surface-200/40 mt-1">{wallets.length} {t('dashboard.ui.wallet')}{wallets.length !== 1 ? 's' : ''} · {allTokens.length} {t('dashboard.ui.token')}{allTokens.length !== 1 ? 's' : ''}</p>
             </div>
 
             {/* Tab Bar */}
@@ -362,7 +363,7 @@ export default function PortfolioPage() {
                     {portfolioData.length > 0 && (
                         <div className="space-y-3">
                             <h2 className="text-sm font-bold text-surface-100 flex items-center gap-2">
-                                <Wallet size={16} className="text-brand-400" /> Wallets
+                                <Wallet size={16} className="text-brand-400" /> {t('dashboard.ui.wallets')}
                             </h2>
                             {portfolioData.map((pd, i) => {
                                 const w = pd.wallet;
@@ -386,7 +387,7 @@ export default function PortfolioPage() {
                                             </div>
                                             <div className="text-right mr-2">
                                                 <p className="text-sm font-bold text-surface-100">{formatUSD(walletValue)}</p>
-                                                <p className="text-[10px] text-surface-200/30">{tokens.length} tokens</p>
+                                                <p className="text-[10px] text-surface-200/30">{tokens.length} {t('dashboard.ui.token')}</p>
                                             </div>
                                             <ChevronRight size={14} className={`text-surface-200/20 transition-transform ${isExpanded ? 'rotate-90' : ''}`} />
                                         </button>
@@ -427,7 +428,7 @@ export default function PortfolioPage() {
                     {allTokens.length > 0 && (
                         <div className="glass-card p-5 space-y-3">
                             <h2 className="text-sm font-bold text-surface-100 flex items-center gap-2">
-                                <Coins size={16} className="text-amber-400" /> All Holdings
+                                <Coins size={16} className="text-amber-400" /> {t('dashboard.ui.allHoldings')}
                             </h2>
                             <div className="divide-y divide-white/5">
                                 {allTokens.slice(0, 20).map((tk, i) => (
@@ -464,7 +465,7 @@ export default function PortfolioPage() {
                                 ))}
                             </div>
                             {allTokens.length > 20 && (
-                                <p className="text-[10px] text-surface-200/30 text-center">...and {allTokens.length - 20} more tokens</p>
+                                <p className="text-[10px] text-surface-200/30 text-center">{t('dashboard.ui.and')} {allTokens.length - 20} {t('dashboard.ui.moreTokens')}</p>
                             )}
                         </div>
                     )}

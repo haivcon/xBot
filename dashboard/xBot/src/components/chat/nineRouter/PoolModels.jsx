@@ -1,3 +1,4 @@
+import dashboardI18n from '@/i18n';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { RefreshCw, Loader2 } from 'lucide-react';
@@ -43,11 +44,11 @@ export default function PoolModels() {
                 <p className="text-sm">{label('privacy')}</p>
                 {pool?.usage && <>
                     <p>{label('requests')}: {pool.usage.requests} / {pool.usage.dailyRequests}</p>
-                    <p>{label('tokens')}: {pool.usage.tokens.toLocaleString()} / {pool.usage.dailyTokens.toLocaleString()}</p>
+                    <p>{label('tokens')}: {pool.usage.tokens.toLocaleString(dashboardI18n.resolvedLanguage)} / {pool.usage.dailyTokens.toLocaleString(dashboardI18n.resolvedLanguage)}</p>
                     <p className="text-sm">{label('reset')}: {pool.usage.day} (UTC)</p>
                     {pool.aggregate && <div className="border-t border-surface-200/20 pt-2">
                         <h4 className="font-semibold">{label('aggregate')}</h4>
-                        <p>{label('requests')}: {pool.aggregate.requests} · {label('tokens')}: {pool.aggregate.tokens.toLocaleString()}</p>
+                        <p>{label('requests')}: {pool.aggregate.requests} · {label('tokens')}: {pool.aggregate.tokens.toLocaleString(dashboardI18n.resolvedLanguage)}</p>
                     </div>}
                 </>}
             </div>

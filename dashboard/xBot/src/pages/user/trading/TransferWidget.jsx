@@ -245,7 +245,7 @@ export default function TransferWidget({ execution, chainIndex, wallets = [], se
                     {/* TO address */}
                     <div>
                         <div className="flex items-center justify-between mb-1.5">
-                            <label className="text-[10px] text-surface-200/30 uppercase tracking-wider block font-semibold">TO</label>
+                            <label className="text-[10px] text-surface-200/30 uppercase tracking-wider block font-semibold">{t('dashboard.ui.to')}</label>
                             <div className="relative group">
                                 <button className="text-[9px] text-brand-400 hover:text-brand-300 font-semibold">{t('dashboard.trading.myWallets', 'My Wallets')} ↗</button>
                                 <div className="absolute right-0 top-full mt-1 w-48 bg-surface-800 border border-white/10 rounded-xl shadow-2xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all z-20 overflow-hidden">
@@ -297,7 +297,7 @@ export default function TransferWidget({ execution, chainIndex, wallets = [], se
                                         {t('dashboard.tradingUx.available', 'Available')}: {balanceLoading ? '...' : parseFloat(Number(walletBalance).toFixed(4))} {sToken}
                                     </span>
                                     {walletBalance > 0 && (
-                                        <button onClick={() => setSAmount(String(walletBalance))} className="text-[9px] text-brand-400 font-bold hover:text-brand-300 transition-colors">MAX</button>
+                                        <button onClick={() => setSAmount(String(walletBalance))} className="text-[9px] text-brand-400 font-bold hover:text-brand-300 transition-colors">{t('dashboard.ui.max')}</button>
                                     )}
                                 </div>
                             )}
@@ -496,7 +496,7 @@ export default function TransferWidget({ execution, chainIndex, wallets = [], se
                                             className={`w-full bg-surface-900/60 border rounded-lg px-2 py-2 text-[10px] text-surface-100 font-mono outline-none placeholder:text-surface-200/15 ${row.toAddress && !isValidAddress(row.toAddress) ? 'border-red-500/40' : 'border-white/[0.08]'}`} />
                                     </div>
                                     {!bSameAmount && (
-                                        <input type="number" value={row.amount} onChange={e => updateBatchRow(i, 'amount', e.target.value)} placeholder="Amt"
+                                        <input type="number" value={row.amount} onChange={e => updateBatchRow(i, 'amount', e.target.value)} placeholder={t('dashboard.ui.amount')}
                                             className="w-20 h-[30px] mb-[1px] bg-surface-900/60 border border-white/[0.08] rounded-lg px-2 text-[10px] text-surface-100 text-center outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none" />
                                     )}
                                     <button onClick={() => removeBatchRow(i)} className="h-[30px] mb-[1px] text-surface-200/20 hover:text-red-400 transition-colors px-1.5"><X size={12} /></button>
@@ -584,7 +584,7 @@ export default function TransferWidget({ execution, chainIndex, wallets = [], se
                     ) : (
                         <button onClick={() => setBShowConfirm(true)} disabled={!execution || bExecuting || !sWalletId || bRows.filter(r => r.toAddress && (bSameAmount ? bGlobalAmount : r.amount)).length === 0}
                             className="w-full py-3 rounded-2xl text-sm font-bold bg-gradient-to-r from-cyan-500 to-blue-500 text-white hover:shadow-lg hover:shadow-cyan-500/20 disabled:opacity-30 disabled:cursor-not-allowed transition-all flex items-center justify-center gap-2">
-                            <Send size={14} /> {t('dashboard.trading.batchTransfer', 'Batch Transfer')} ({bRows.filter(r => r.toAddress && (bSameAmount ? bGlobalAmount : r.amount)).length} txns)
+                            <Send size={14} /> {t('dashboard.trading.batchTransfer', 'Batch Transfer')} ({bRows.filter(r => r.toAddress && (bSameAmount ? bGlobalAmount : r.amount)).length} {t('dashboard.ui.txns')})
                         </button>
                     )}
                     {/* U3: Progress bar */}

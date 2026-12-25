@@ -44,6 +44,20 @@ const bundledLocales = {
     },
 };
 
+// The original detector used a different key from settings export.
+const languageKey = 'xbot_dashboard_lang';
+try {
+    const legacy = localStorage.getItem('XBOT_dashboard_lang');
+    if (legacy) {
+        localStorage.setItem(languageKey, legacy);
+        localStorage.removeItem('XBOT_dashboard_lang');
+    }
+} catch { /* Storage may be unavailable in private browsing. */ }
+
+i18n.on('languageChanged', language => {
+    if (typeof document !== 'undefined') document.documentElement.lang = i18n.resolvedLanguage || language;
+});
+
 i18n
     .use(LanguageDetector)
     .use(bundledLocales)
@@ -63,7 +77,7 @@ i18n
         detection: {
             order: ['localStorage', 'navigator'],
             caches: ['localStorage'],
-            lookupLocalStorage: 'XBOT_dashboard_lang',
+            lookupLocalStorage: languageKey,
         },
     });
 

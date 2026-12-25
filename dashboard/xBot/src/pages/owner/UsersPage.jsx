@@ -1,3 +1,4 @@
+import dashboardI18n from '@/i18n';
 import { useState, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
@@ -128,11 +129,11 @@ function SendMessageModal({ open, onClose, targetUsers, allUsers, onSend }) {
                     {/* Formatting toolbar */}
                     <div className="flex gap-1">
                         {[
-                            { tag: 'b', label: 'B', title: 'Bold' },
-                            { tag: 'i', label: 'I', title: 'Italic' },
-                            { tag: 'u', label: 'U', title: 'Underline' },
-                            { tag: 'code', label: '</>', title: 'Code' },
-                            { tag: 's', label: 'S̶', title: 'Strikethrough' },
+                            { tag: 'b', label: 'B', title: t('dashboard.groupDetail.fmtBold') },
+                            { tag: 'i', label: 'I', title: t('dashboard.groupDetail.fmtItalic') },
+                            { tag: 'u', label: 'U', title: t('dashboard.groupDetail.fmtUnderline') },
+                            { tag: 'code', label: '</>', title: t('dashboard.groupDetail.fmtCode') },
+                            { tag: 's', label: 'S̶', title: t('dashboard.groupDetail.fmtStrike') },
                         ].map(btn => (
                             <button key={btn.tag} onClick={() => insertTag(btn.tag)} title={btn.title}
                                 className="px-2 py-1 rounded text-xs font-bold text-surface-200/50 hover:text-surface-100 hover:bg-white/5 border border-white/5 transition-all">
@@ -255,13 +256,13 @@ function AiLimitModal({ open, onClose, targetUsers, allUsersCount, onSetLimit })
     const targetCount = isAll ? allUsersCount : targetUsers.length;
 
     const limitOptions = [
-        { value: 0, label: '🚫 Block', desc: 'No AI access' },
-        { value: 10, label: '10/day', desc: 'Minimal' },
-        { value: 25, label: '25/day', desc: 'Basic' },
-        { value: 50, label: '50/day', desc: 'Standard' },
-        { value: 100, label: '100/day', desc: 'Pro' },
-        { value: 200, label: '200/day', desc: 'Power' },
-        { value: -1, label: '∞ Unlimited', desc: 'No limits' },
+        { value: 0, label: "🚫 " + t('dashboard.ui.block'), desc: t('dashboard.ui.noAccess') },
+        { value: 10, label: t('dashboard.ui.perDay', { count: 10 }), desc: t('dashboard.ui.minimal') },
+        { value: 25, label: t('dashboard.ui.perDay', { count: 25 }), desc: t('dashboard.ui.basic') },
+        { value: 50, label: t('dashboard.ui.perDay', { count: 50 }), desc: t('dashboard.ui.standard') },
+        { value: 100, label: t('dashboard.ui.perDay', { count: 100 }), desc: t('dashboard.ui.pro') },
+        { value: 200, label: t('dashboard.ui.perDay', { count: 200 }), desc: t('dashboard.ui.power') },
+        { value: -1, label: "∞ " + t('dashboard.ui.unlimited'), desc: t('dashboard.ui.noLimits') },
     ];
 
     const handleSave = async () => {
@@ -331,7 +332,7 @@ function AiLimitModal({ open, onClose, targetUsers, allUsersCount, onSetLimit })
                                 'bg-red-500/10 text-red-400 border border-red-500/20'
                         }`}>
                             {result.type === 'success'
-                                ? <><Check size={14} /> Updated {result.updated} users</>
+                                ? <><Check size={14} /> {t('dashboard.ui.updated')} {result.updated} {t('dashboard.ui.users')}</>
                                 : <><AlertTriangle size={14} /> {result.message}</>
                             }
                         </div>
@@ -342,13 +343,13 @@ function AiLimitModal({ open, onClose, targetUsers, allUsersCount, onSetLimit })
                 <div className="flex items-center justify-end gap-2 px-5 py-4 border-t border-white/5">
                     <button onClick={onClose}
                         className="px-4 py-2 rounded-xl text-xs font-medium text-surface-200/50 hover:text-surface-200/70 hover:bg-white/5 transition-all">
-                        {result?.type === 'success' ? 'Close' : 'Cancel'}
+                        {result?.type === 'success' ? t('dashboard.common.close') : t('dashboard.common.cancel')}
                     </button>
                     {result?.type !== 'success' && (
                         <button onClick={handleSave} disabled={saving}
                             className="px-5 py-2 rounded-xl text-xs font-semibold bg-purple-500/20 text-purple-400 border border-purple-500/20
                                 hover:bg-purple-500/30 transition-all disabled:opacity-30 flex items-center gap-1.5">
-                            {saving ? <><Loader2 size={12} className="animate-spin" /> Saving...</> : <><Zap size={12} /> Apply</>}
+                            {saving ? <><Loader2 size={12} className="animate-spin" /> {t('dashboard.ui.saving')}</> : <><Zap size={12} /> {t('dashboard.ui.apply')}</>}
                         </button>
                     )}
                 </div>
@@ -448,7 +449,7 @@ function WalletLimitModal({ open, onClose, targetUsers, allUsersCount, onSetLimi
                                 'bg-red-500/10 text-red-400 border border-red-500/20'
                         }`}>
                             {result.type === 'success'
-                                ? <><Check size={14} /> Updated {result.updated} users</>
+                                ? <><Check size={14} /> {t('dashboard.ui.updated')} {result.updated} {t('dashboard.ui.users')}</>
                                 : <><AlertTriangle size={14} /> {result.message}</>
                             }
                         </div>
@@ -459,13 +460,13 @@ function WalletLimitModal({ open, onClose, targetUsers, allUsersCount, onSetLimi
                 <div className="flex items-center justify-end gap-2 px-5 py-4 border-t border-white/5">
                     <button onClick={onClose}
                         className="px-4 py-2 rounded-xl text-xs font-medium text-surface-200/50 hover:text-surface-200/70 hover:bg-white/5 transition-all">
-                        {result?.type === 'success' ? 'Close' : 'Cancel'}
+                        {result?.type === 'success' ? t('dashboard.common.close') : t('dashboard.common.cancel')}
                     </button>
                     {result?.type !== 'success' && (
                         <button onClick={handleSave} disabled={saving}
                             className="px-5 py-2 rounded-xl text-xs font-semibold bg-emerald-500/20 text-emerald-400 border border-emerald-500/20
                                 hover:bg-emerald-500/30 transition-all disabled:opacity-30 flex items-center gap-1.5">
-                            {saving ? <><Loader2 size={12} className="animate-spin" /> Saving...</> : <><Zap size={12} /> Apply</>}
+                            {saving ? <><Loader2 size={12} className="animate-spin" /> {t('dashboard.ui.saving')}</> : <><Zap size={12} /> {t('dashboard.ui.apply')}</>}
                         </button>
                     )}
                 </div>
@@ -607,7 +608,7 @@ export default function UsersPage() {
         return { updated };
     };
 
-    const formatDate = (ts) => ts ? new Date(ts * 1000).toLocaleDateString() : '—';
+    const formatDate = (ts) => ts ? new Date(ts * 1000).toLocaleDateString(dashboardI18n.resolvedLanguage) : '—';
 
     // Computed stats
     const customAiLimitUsers = users.filter(u => u.aiDailyLimit !== undefined && u.aiDailyLimit !== null && u.aiDailyLimit !== 50);
@@ -696,7 +697,7 @@ export default function UsersPage() {
                             <p className="text-2xl font-bold text-surface-100">
                                 {customAiLimitUsers.length}
                                 {blockedAiUsers.length > 0 && (
-                                    <span className="text-xs text-red-400/70 font-normal ml-1">({blockedAiUsers.length} blocked)</span>
+                                    <span className="text-xs text-red-400/70 font-normal ml-1">({blockedAiUsers.length} {t('dashboard.ui.blocked')})</span>
                                 )}
                             </p>
                         </div>
@@ -744,7 +745,7 @@ export default function UsersPage() {
                                         className="w-4 h-4 rounded border-white/20 bg-white/5 accent-brand-500 cursor-pointer" />
                                 </th>
                                 <th className="text-left px-5 py-3 text-surface-200/50 font-medium">ID</th>
-                                <th className="text-left px-5 py-3 text-surface-200/50 font-medium">Name</th>
+                                <th className="text-left px-5 py-3 text-surface-200/50 font-medium">{t('dashboard.ui.name')}</th>
                                 <th className="text-left px-5 py-3 text-surface-200/50 font-medium">{t('dashboard.users.language')}</th>
                                 <th className="text-left px-5 py-3 text-surface-200/50 font-medium">{t('dashboard.users.lastSeen')}</th>
                                 <th className="text-right px-5 py-3 text-surface-200/50 font-medium">{t('dashboard.users.walletLimit', 'Wallet Limit')}</th>

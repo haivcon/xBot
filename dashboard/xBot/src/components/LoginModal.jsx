@@ -174,7 +174,7 @@ export default function LoginModal({ open, onClose }) {
                                     <Sparkles size={13} className="text-brand-400" />
                                 </div>
                                 <p className="text-[11px] text-surface-200/35 leading-relaxed">
-                                    Type <code className="px-1.5 py-0.5 bg-white/[0.04] border border-white/[0.06] rounded-md text-surface-200/50 text-[10px] font-mono">/dashboard</code> in Telegram for auto-login
+                                    {t('dashboard.ui.type')} <code className="px-1.5 py-0.5 bg-white/[0.04] border border-white/[0.06] rounded-md text-surface-200/50 text-[10px] font-mono">/dashboard</code> {t('dashboard.ui.inTelegramForAutoLogin')}
                                 </p>
                             </div>
                         </div>

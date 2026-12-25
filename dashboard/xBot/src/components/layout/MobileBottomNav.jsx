@@ -25,7 +25,7 @@ export default function MobileBottomNav() {
         <nav
             className="fixed bottom-0 left-0 right-0 z-50 lg:hidden bg-surface-800/95 backdrop-blur-xl border-t border-white/5 safe-area-bottom"
             role="navigation"
-            aria-label="Mobile navigation"
+            aria-label={t('dashboard.ui.mobileNavigation')}
         >
             <div className="flex items-center justify-around h-14 max-w-lg mx-auto px-1">
                 {tabs.map(({ to, icon: Icon, label }) => {

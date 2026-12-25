@@ -1,3 +1,4 @@
+import dashboardI18n from '@/i18n';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Activity, Boxes, Check, ChevronDown, Copy, KeyRound, Loader2, Plus, RefreshCw, Trash2, Unplug } from 'lucide-react';
@@ -976,7 +977,7 @@ export default function Providers({ onChanged }) {
                                             {[
                                                 [t('dashboard.chatPage.connectionEmail', 'Email'), connection.email || '—'],
                                                 [t('dashboard.chatPage.connectionStatus', 'Status'), t(`dashboard.chatPage.connectionHealth_${health}`, health)],
-                                                [t('dashboard.chatPage.connectionExpires', 'Expires'), connection.expiresAt ? new Date(connection.expiresAt).toLocaleString() : t('dashboard.chatPage.noExpiry', 'No expiry')],
+                                                [t('dashboard.chatPage.connectionExpires', 'Expires'), connection.expiresAt ? new Date(connection.expiresAt).toLocaleString(dashboardI18n.resolvedLanguage) : t('dashboard.chatPage.noExpiry', 'No expiry')],
                                                 [t('dashboard.chatPage.connectionPlan', 'Plan'), connection.providerSpecificData?.chatgptPlanType || connection.providerSpecificData?.planType || connection.planType || '—']
                                             ].map(([label, value]) => <div key={label} className="rounded-lg bg-surface-900/35 p-2"><p className="text-[8px] uppercase tracking-wide text-surface-200/35">{label}</p><p className="mt-1 truncate text-[10px] font-medium text-surface-100" title={String(value)}>{value}</p></div>)}
                                         </div>

@@ -43,7 +43,7 @@ export default function PersonalAlerts() {
         {data?.running && <form onSubmit={create} className="glass-card p-4 space-y-3">
             <p className="text-sm">{t('dashboard.thresholdHint')}</p>
             <div className="grid gap-2 sm:grid-cols-4">
-                <input name="symbol" className="input-field" placeholder="OKB" aria-label="Token" required maxLength={40} />
+                <input name="symbol" className="input-field" placeholder="OKB" aria-label={t('dashboard.ui.token')} required maxLength={40} />
                 <select name="direction" className="input-field" aria-label={t('dashboard.sidebar.alerts')}>
                     <option value="above">≥ USD</option>
                     <option value="below">≤ USD</option>

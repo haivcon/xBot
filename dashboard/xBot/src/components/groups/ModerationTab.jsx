@@ -1,3 +1,4 @@
+import dashboardI18n from '@/i18n';
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Shield, Users as UsersIcon, Link, File, AlertTriangle, Loader2, Save, X } from 'lucide-react';
@@ -112,7 +113,7 @@ export default function ModerationTab({ group, detail }) {
             {lastSynced && (
                 <div className="flex items-center gap-2 text-[10px] text-emerald-400/70">
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                    ⚡ {t('dashboard.common.synced') || 'Synced with Telegram'} · {new Date(lastSynced).toLocaleTimeString()}
+                    ⚡ {t('dashboard.common.synced') || 'Synced with Telegram'} · {new Date(lastSynced).toLocaleTimeString(dashboardI18n.resolvedLanguage)}
                     <span className="text-surface-200/30">· {t('dashboard.common.autoRefresh') || 'auto-refresh 30s'}</span>
                 </div>
             )}
@@ -245,7 +246,7 @@ export default function ModerationTab({ group, detail }) {
                 <div className="space-y-1">
                     <h4 className="text-xs font-bold text-surface-100 flex items-center gap-1.5 mt-4">
                         <AlertTriangle size={12} className="text-amber-400" /> {t('dashboard.userGroups.modWarnings') || 'Recent Warnings'}
-                        <span className="text-[9px] text-surface-200/25 font-mono font-normal">/warn — auto-ban @ 3</span>
+                        <span className="text-[9px] text-surface-200/25 font-mono font-normal">/warn — {t('dashboard.ui.autoBan')}</span>
                     </h4>
                     {modWarnings.slice(0, 10).map(w => (
                         <div key={w.id} className="flex items-center justify-between px-3 py-1.5 rounded-lg bg-surface-800/30 text-xs">

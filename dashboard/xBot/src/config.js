@@ -9,16 +9,14 @@
 const config = {
     // ─── Branding ───
     appName: import.meta.env.VITE_APP_NAME || 'XBot',
-    appTagline: import.meta.env.VITE_APP_TAGLINE || 'Dashboard',
+    appTagline: import.meta.env.VITE_APP_TAGLINE,
     appDescription: import.meta.env.VITE_APP_DESCRIPTION || 'Manage your bot with a powerful web interface',
     appVersion: import.meta.env.VITE_APP_VERSION || (typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '1.0.0'),
     buildTime: typeof __BUILD_TIME__ !== 'undefined' ? __BUILD_TIME__ : null,
-    footerText: import.meta.env.VITE_FOOTER_TEXT || 'Powered by Telegram + OKX Web 3',
+    footerText: import.meta.env.VITE_FOOTER_TEXT,
 
     // ─── Developer ───
     devName: 'ＤＯＲＥＭＯＮ',
-    devTelegram: '@haivcon',
-    devTwitter: '@haivcon_X',
     botTelegram: '@XlayerAi_bot',
     botTwitter: '@XlayerAi_bot',
     githubRepo: 'https://github.com/haivcon/xbot',

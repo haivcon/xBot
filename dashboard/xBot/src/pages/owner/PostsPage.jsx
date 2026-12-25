@@ -100,11 +100,11 @@ export default function PostsPage() {
                             <label className="text-xs text-surface-200/50 mb-1 block">{t('dashboard.postsPage.timezone', 'Timezone')}</label>
                             <CustomSelect value={form.timezone} onChange={(val) => setForm(p => ({ ...p, timezone: val }))} size="sm"
                                 options={[
-                                    { value: 'Asia/Ho_Chi_Minh', label: 'Vietnam (UTC+7)' },
-                                    { value: 'Asia/Shanghai', label: 'China (UTC+8)' },
-                                    { value: 'Asia/Seoul', label: 'Korea (UTC+9)' },
+                                    { value: 'Asia/Ho_Chi_Minh', label: t('dashboard.ui.vietnam') + ' (UTC+7)' },
+                                    { value: 'Asia/Shanghai', label: t('dashboard.ui.china') + ' (UTC+8)' },
+                                    { value: 'Asia/Seoul', label: t('dashboard.ui.korea') + ' (UTC+9)' },
                                     { value: 'Asia/Jakarta', label: 'Indonesia (UTC+7)' },
-                                    { value: 'Europe/Moscow', label: 'Moscow (UTC+3)' },
+                                    { value: 'Europe/Moscow', label: t('dashboard.ui.moscow') + ' (UTC+3)' },
                                     { value: 'UTC', label: 'UTC' },
                                 ]} />
                         </div>

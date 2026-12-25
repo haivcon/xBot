@@ -1,3 +1,4 @@
+import dashboardI18n from '@/i18n';
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
@@ -413,6 +414,7 @@ export default function SwapQuoteWidget({ execution, chainIndex, onTokenSelect, 
 
     /* Custom Token Dropdown with Search (#1) + Favorites (#9) — Portal-based */
     const TokenDropdown = ({ value, onChange, open, setOpen, exclude, label }) => {
+    const { t: tr } = useTranslation();
         const list = getTokenList(exclude);
         const triggerRef = useRef(null);
         const dropdownRef = useRef(null);
@@ -453,7 +455,7 @@ export default function SwapQuoteWidget({ execution, chainIndex, onTokenSelect, 
                             value={searchQuery}
                             onChange={e => { setSearchQuery(e.target.value); setSearchTarget(label === 'From' ? 'from' : 'to'); }}
                             className="flex-1 bg-transparent text-xs text-surface-100 outline-none placeholder:text-surface-200/20"
-                            placeholder="Search tokens..."
+                            placeholder={tr('dashboard.ui.searchTokens')}
                             autoFocus
                         />
                         {searching && <Loader2 size={10} className="animate-spin text-surface-200/30" />}
@@ -587,7 +589,7 @@ export default function SwapQuoteWidget({ execution, chainIndex, onTokenSelect, 
             <div className="space-y-3">
                 {/* FROM */}
                 <div>
-                    <TokenDropdown value={fromSymbol} onChange={setFromSymbol} open={openFrom} setOpen={(v) => { setOpenFrom(v); setOpenTo(false); }} exclude={toSymbol} label="From" />
+                    <TokenDropdown value={fromSymbol} onChange={setFromSymbol} open={openFrom} setOpen={(v) => { setOpenFrom(v); setOpenTo(false); }} exclude={toSymbol} label={t('dashboard.ui.from')} />
                     <div className="flex gap-2 mt-1.5">
                         <div className="flex-1 flex items-center bg-surface-800/80 border border-white/[0.08] rounded-xl overflow-hidden">
                             <button onClick={() => adjustAmount(-1)} className="px-3 py-3 text-surface-200/30 hover:text-surface-100 hover:bg-white/[0.06] transition-colors text-lg font-bold border-r border-white/[0.04]">−</button>
@@ -599,7 +601,7 @@ export default function SwapQuoteWidget({ execution, chainIndex, onTokenSelect, 
                     </div>
                     {/* Quick presets \u2014 U1: use wallet balance */}
                     <div className="flex gap-1 mt-1.5">
-                        {[{ label: '25%', val: 0.25 }, { label: '50%', val: 0.5 }, { label: '75%', val: 0.75 }, { label: 'MAX', val: 1 }].map(p => (
+                        {[{ label: '25%', val: 0.25 }, { label: '50%', val: 0.5 }, { label: '75%', val: 0.75 }, { label: t('dashboard.ui.max'), val: 1 }].map(p => (
                             <button key={p.label} onClick={() => {
                                 if (walletBalance != null && walletBalance > 0) {
                                     setAmount(String(+(walletBalance * p.val).toFixed(8)));
@@ -671,7 +673,7 @@ export default function SwapQuoteWidget({ execution, chainIndex, onTokenSelect, 
                 </div>
 
                 {/* TO */}
-                <TokenDropdown value={toSymbol} onChange={setToSymbol} open={openTo} setOpen={(v) => { setOpenTo(v); setOpenFrom(false); }} exclude={fromSymbol} label="To" />
+                <TokenDropdown value={toSymbol} onChange={setToSymbol} open={openTo} setOpen={(v) => { setOpenTo(v); setOpenFrom(false); }} exclude={fromSymbol} label={t('dashboard.ui.to')} />
 
                 {/* #2: Recent pairs */}
                 {getRecentPairs().length > 0 && (
@@ -705,7 +707,7 @@ export default function SwapQuoteWidget({ execution, chainIndex, onTokenSelect, 
                                 </span>
                                 {/* U2: Auto-refresh countdown */}
                                 {quoteCountdown > 0 && (
-                                    <span className="text-[9px] text-surface-200/25 flex items-center gap-1" title="Auto-refresh">
+                                    <span className="text-[9px] text-surface-200/25 flex items-center gap-1" title={t('dashboard.ui.autoRefresh')}>
                                         <RefreshCw size={9} className="animate-spin" style={{ animationDuration: '3s' }} />
                                         {quoteCountdown}s
                                     </span>
@@ -746,7 +748,7 @@ export default function SwapQuoteWidget({ execution, chainIndex, onTokenSelect, 
                                             <span className={`font-medium ${i === 0 ? 'text-emerald-400' : 'text-surface-200/40'}`}>
                                                 {i === 0 && '★ '}{r.dexName}
                                             </span>
-                                            <span className="text-surface-200/50">{receiveAmt.toLocaleString('en-US', { maximumFractionDigits: 6 })}</span>
+                                            <span className="text-surface-200/50">{receiveAmt.toLocaleString(dashboardI18n.resolvedLanguage, { maximumFractionDigits: 6 })}</span>
                                         </div>
                                     );
                                 })}
@@ -954,7 +956,7 @@ export default function SwapQuoteWidget({ execution, chainIndex, onTokenSelect, 
                                                 <span className={`font-medium ${i === 0 ? 'text-emerald-400' : 'text-surface-200/40'}`}>
                                                     {i === 0 && '★ '}{r.dexName}
                                                 </span>
-                                                <span className="text-surface-200/50">{receiveAmt.toLocaleString('en-US', { maximumFractionDigits: 6 })}</span>
+                                                <span className="text-surface-200/50">{receiveAmt.toLocaleString(dashboardI18n.resolvedLanguage, { maximumFractionDigits: 6 })}</span>
                                             </div>
                                         );
                                     })}

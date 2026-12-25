@@ -34,9 +34,9 @@ const THINKING_OPTIONS = [
 ];
 
 const THEME_MODES = [
-    { key: 'dark', icon: Moon, label: 'Dark' },
-    { key: 'light', icon: Sun, label: 'Light' },
-    { key: 'system', icon: Monitor, label: 'System' },
+    { key: 'dark', icon: Moon, labelKey: 'dashboard.ui.dark' },
+    { key: 'light', icon: Sun, labelKey: 'dashboard.ui.light' },
+    { key: 'system', icon: Monitor, labelKey: 'dashboard.ui.system' },
 ];
 
 export default function SettingsPage() {
@@ -185,7 +185,7 @@ export default function SettingsPage() {
             {/* ═══ Theme ═══ */}
             <Section icon={Sun} title={t('dashboard.settingsPage.theme', 'Theme')} description={t('dashboard.settingsPage.themeDesc', 'Choose your visual appearance')}>
                 <div className="flex gap-2">
-                    {THEME_MODES.map(({ key, icon: ThemeIcon, label }) => (
+                    {THEME_MODES.map(({ key, icon: ThemeIcon, labelKey }) => (
                         <button
                             key={key}
                             onClick={() => setTheme(key)}
@@ -196,7 +196,7 @@ export default function SettingsPage() {
                             }`}
                         >
                             <ThemeIcon size={18} />
-                            <span className="text-xs font-medium">{label}</span>
+                            <span className="text-xs font-medium">{t(labelKey)}</span>
                         </button>
                     ))}
                 </div>

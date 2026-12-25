@@ -44,7 +44,7 @@ export default function OnboardingTour() {
     const progress = ((step + 1) / TOUR_STEPS.length) * 100;
 
     return (
-        <div className="fixed inset-0 z-[999] flex items-center justify-center animate-fadeIn" role="dialog" aria-modal="true" aria-label="Onboarding Tour">
+        <div className="fixed inset-0 z-[999] flex items-center justify-center animate-fadeIn" role="dialog" aria-modal="true" aria-label={t('dashboard.ui.onboardingTour')}>
             <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={dismiss} />
             <div className="relative w-[90vw] max-w-md mx-auto">
                 <div className="bg-surface-800 border border-white/10 rounded-2xl shadow-2xl shadow-black/50 overflow-hidden">

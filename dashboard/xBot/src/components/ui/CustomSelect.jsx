@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { ChevronDown, Check } from 'lucide-react';
@@ -29,6 +30,7 @@ export default function CustomSelect({
     dropUp = false,
     searchable = false,
 }) {
+    const { t: tr } = useTranslation();
     const [open, setOpen] = useState(false);
     const [search, setSearch] = useState('');
     const [pos, setPos] = useState({ top: 0, left: 0, width: 0 });
@@ -122,7 +124,7 @@ export default function CustomSelect({
                         ref={searchRef}
                         value={search}
                         onChange={(e) => setSearch(e.target.value)}
-                        placeholder="Search…"
+                        placeholder={tr('dashboard.ui.search')}
                         className="w-full bg-surface-900/50 border border-white/[0.04] rounded-lg px-2.5 py-1.5 text-[11px] text-surface-100 outline-none placeholder:text-surface-200/15 focus:border-brand-500/20 transition-colors"
                     />
                 </div>
@@ -132,7 +134,7 @@ export default function CustomSelect({
             <div className="overflow-y-auto" style={{ maxHeight: searchable ? '170px' : '220px' }}>
                 {filteredOptions.length === 0 ? (
                     <div className="px-3 py-4 text-center text-[11px] text-surface-200/20">
-                        No options
+                        {tr('dashboard.ui.noOptions')}
                     </div>
                 ) : (
                     filteredOptions.map((opt, i) => {

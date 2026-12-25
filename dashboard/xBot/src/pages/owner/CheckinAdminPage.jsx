@@ -8,10 +8,10 @@ import {
 } from 'lucide-react';
 
 const MODES = [
-    { id: 'streak', label: '🔥 Streak' },
-    { id: 'total', label: '📊 Total' },
-    { id: 'points', label: '⭐ Points' },
-    { id: 'longest', label: '🏆 Longest' },
+    { id: 'streak', emoji: '🔥', labelKey: 'dashboard.ui.streak' },
+    { id: 'total', emoji: '📊', labelKey: 'dashboard.ui.total' },
+    { id: 'points', emoji: '⭐', labelKey: 'dashboard.ui.points' },
+    { id: 'longest', emoji: '🏆', labelKey: 'dashboard.ui.longest' },
 ];
 
 export default function CheckinAdminPage() {
@@ -143,8 +143,8 @@ export default function CheckinAdminPage() {
                                         <p className="text-sm font-semibold text-surface-100 font-mono truncate">{group.chatId}</p>
                                         <div className="flex gap-3 text-[10px] text-surface-200/40 mt-0.5">
                                             <span>🕐 {group.timezone}</span>
-                                            <span>⭐ {group.dailyPoints}pts</span>
-                                            <span>📅 {group.summaryWindow}d window</span>
+                                            <span>⭐ {group.dailyPoints}{t('dashboard.ui.pts')}</span>
+                                            <span>📅 {group.summaryWindow}{t('dashboard.ui.dWindow')}</span>
                                         </div>
                                     </div>
                                 </div>
@@ -205,7 +205,7 @@ export default function CheckinAdminPage() {
                                                 {MODES.map(m => (
                                                     <button key={m.id} onClick={() => { setLbMode(m.id); loadLeaderboard(group.chatId, m.id); }}
                                                         className={`px-2 py-1 rounded-md text-[10px] transition-all ${lbMode === m.id ? 'bg-amber-500/15 text-amber-400' : 'text-surface-200/30 hover:bg-white/5'}`}>
-                                                        {m.label}
+                                                        {m.emoji} {t(m.labelKey)}
                                                     </button>
                                                 ))}
                                             </div>

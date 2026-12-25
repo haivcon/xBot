@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { ChevronDown, Check, Search } from 'lucide-react';
@@ -18,11 +19,12 @@ export default function CustomSelect({
     value,
     onChange,
     options = [],
-    placeholder = 'Select...',
+    placeholder,
     searchable = false,
     disabled = false,
     className = '',
 }) {
+    const { t: tr } = useTranslation();
     const [open, setOpen] = useState(false);
     const [search, setSearch] = useState('');
     const [highlightIdx, setHighlightIdx] = useState(-1);
@@ -160,7 +162,7 @@ export default function CustomSelect({
                             type="text"
                             value={search}
                             onChange={(e) => { setSearch(e.target.value); setHighlightIdx(0); }}
-                            placeholder="Search..."
+                            placeholder={tr('dashboard.ui.search')}
                             className="w-full bg-transparent text-sm text-surface-100 placeholder:text-surface-200/25 outline-none"
                         />
                     </div>
@@ -170,7 +172,7 @@ export default function CustomSelect({
             {/* Options list */}
             <div ref={listRef} className="max-h-64 overflow-y-auto py-1 custom-scrollbar">
                 {filteredOptions.length === 0 ? (
-                    <div className="px-4 py-6 text-center text-xs text-surface-200/30">No options found</div>
+                    <div className="px-4 py-6 text-center text-xs text-surface-200/30">{tr('dashboard.ui.noOptionsFound')}</div>
                 ) : (
                     filteredOptions.map((opt, idx) => {
                         const isSelected = opt.value === value;
@@ -237,7 +239,7 @@ export default function CustomSelect({
                         )}
                     </span>
                 ) : (
-                    <span className="text-sm text-surface-200/40 flex-1">{placeholder}</span>
+                    <span className="text-sm text-surface-200/40 flex-1">{placeholder ?? tr('dashboard.ui.selectOption')}</span>
                 )}
                 <ChevronDown
                     size={16}

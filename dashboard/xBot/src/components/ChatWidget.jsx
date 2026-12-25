@@ -140,6 +140,7 @@ function ToolResultCard({ toolCalls }) {
 
 /* ─── Message bubble ─── */
 function MsgBubble({ msg }) {
+    const { t: tr } = useTranslation();
     const isUser = msg.role === 'user';
     return (
         <div className={`flex gap-2 ${isUser ? 'flex-row-reverse' : ''} animate-fadeIn`}>
@@ -161,7 +162,7 @@ function MsgBubble({ msg }) {
                             dangerouslySetInnerHTML={{ __html: renderMd(msg.content) }} />
                         {msg.engine && (
                             <span className="mt-1 block text-[9px] text-surface-200/25">
-                                Routed by 9Router · {msg.engine}
+                                {tr('dashboard.ui.routedBy9Router')} {msg.engine}
                             </span>
                         )}
                     </>
@@ -191,12 +192,13 @@ function TypingDots() {
 
 /* ─── D2: Interactive Trade Confirmation Card (in ChatWidget) ─── */
 function TradeConfirmCard({ data, onConfirm, onCancel }) {
+    const { t: tr } = useTranslation();
     if (!data) return null;
     return (
         <div className="rounded-xl border border-purple-500/20 bg-purple-500/5 p-3 my-2 animate-fadeIn">
             <div className="flex items-center gap-2 mb-2">
                 <ArrowRightLeft size={14} className="text-purple-400" />
-                <span className="text-xs font-semibold text-purple-300">Swap Confirmation</span>
+                <span className="text-xs font-semibold text-purple-300">{tr('dashboard.ui.swapConfirmation')}</span>
             </div>
             <div className="flex items-center gap-2 text-xs text-surface-200/80 mb-2">
                 <span className="bg-surface-800/60 px-2 py-1 rounded-lg">{data.fromAmount} {data.fromToken}</span>
@@ -204,18 +206,18 @@ function TradeConfirmCard({ data, onConfirm, onCancel }) {
                 <span className="bg-surface-800/60 px-2 py-1 rounded-lg">≈ {data.toAmount} {data.toToken}</span>
             </div>
             {data.priceImpact && (
-                <div className="text-[10px] text-amber-400/70 mb-2">⚠️ Price impact: {data.priceImpact}</div>
+                <div className="text-[10px] text-amber-400/70 mb-2">{tr('dashboard.ui.priceImpact')} {data.priceImpact}</div>
             )}
             <div className="flex gap-2">
                 <button onClick={onConfirm}
                     className="flex-1 px-3 py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-500/20
                         text-emerald-400 text-[10px] font-medium hover:bg-emerald-500/30 transition-colors">
-                    ✅ Confirm
+                    {tr('dashboard.ui.confirm')}
                 </button>
                 <button onClick={onCancel}
                     className="flex-1 px-3 py-1.5 rounded-lg bg-red-500/10 border border-red-500/15
                         text-red-400/70 text-[10px] font-medium hover:bg-red-500/20 transition-colors">
-                    ❌ Cancel
+                    {tr('dashboard.ui.cancel')}
                 </button>
             </div>
         </div>
@@ -557,7 +559,7 @@ export default function ChatWidget() {
                         hover:scale-110 hover:shadow-brand-500/50
                         active:scale-95 transition-all duration-200
                         group bg-surface-900 ring-2 ring-brand-500/50"
-                    aria-label="Open AI Chat"
+                    aria-label={t('dashboard.ui.openAIChat')}
                 >
                     <img src={assetUrl('xbot-logo.png')} alt="XBOT" className="w-[42px] h-[42px] rounded-full object-cover group-hover:scale-110 transition-transform" />
 
@@ -598,7 +600,7 @@ export default function ChatWidget() {
                         <div className="flex items-center gap-0.5">
                             <button onClick={toggleHistory}
                                 className={`p-1.5 rounded-lg transition-colors ${showHistory ? 'bg-brand-500/15 text-brand-400' : 'hover:bg-white/5 text-surface-200/30 hover:text-surface-200/60'}`}
-                                title="Chat history">
+                                title={t('dashboard.ui.chatHistory')}>
                                 <History size={13} />
                             </button>
                             <button onClick={() => setExpanded(!expanded)}
@@ -607,7 +609,7 @@ export default function ChatWidget() {
                             </button>
                             <button onClick={clearChat}
                                 className="p-1.5 rounded-lg hover:bg-white/5 text-surface-200/30 hover:text-surface-200/60 transition-colors"
-                                title="New chat">
+                                title={t('dashboard.ui.newChat')}>
                                 <Sparkles size={13} />
                             </button>
                             <button onClick={() => { setOpen(false); setExpanded(false); }}

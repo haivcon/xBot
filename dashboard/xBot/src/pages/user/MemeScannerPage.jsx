@@ -21,9 +21,10 @@ function formatUSD(n) {
 }
 
 function RiskBadge({ rugs }) {
-    if (rugs > 3) return <span className="px-2 py-0.5 text-[10px] font-bold rounded-full bg-red-500/20 text-red-400">🔴 HIGH RISK</span>;
-    if (rugs > 0) return <span className="px-2 py-0.5 text-[10px] font-bold rounded-full bg-yellow-500/20 text-yellow-400">🟡 MEDIUM</span>;
-    return <span className="px-2 py-0.5 text-[10px] font-bold rounded-full bg-emerald-500/20 text-emerald-400">🟢 LOW</span>;
+    const { t: tr } = useTranslation();
+    if (rugs > 3) return <span className="px-2 py-0.5 text-[10px] font-bold rounded-full bg-red-500/20 text-red-400">{tr('dashboard.ui.riskHigh')}</span>;
+    if (rugs > 0) return <span className="px-2 py-0.5 text-[10px] font-bold rounded-full bg-yellow-500/20 text-yellow-400">{tr('dashboard.ui.riskMedium')}</span>;
+    return <span className="px-2 py-0.5 text-[10px] font-bold rounded-full bg-emerald-500/20 text-emerald-400">{tr('dashboard.ui.riskLow')}</span>;
 }
 
 export default function MemeScannerPage() {
@@ -82,7 +83,7 @@ export default function MemeScannerPage() {
                         <Zap size={20} className="text-orange-400" />
                     </div>
                     <div>
-                        <h1 className="text-xl font-bold text-surface-100">🎯 Meme Token Scanner</h1>
+                        <h1 className="text-xl font-bold text-surface-100">{t('dashboard.ui.memeTokenScanner')}</h1>
                         <p className="text-xs text-surface-200/40">PumpFun · Moonshot · SunPump</p>
                     </div>
                 </div>
@@ -121,7 +122,7 @@ export default function MemeScannerPage() {
             ) : tokens.length === 0 ? (
                 <div className="glass-card p-12 text-center">
                     <Zap size={32} className="text-orange-400/30 mx-auto mb-3" />
-                    <p className="text-sm text-surface-200/40">No meme tokens found for this filter</p>
+                    <p className="text-sm text-surface-200/40">{t('dashboard.ui.noMemeTokensFoundForThisFilter')}</p>
                 </div>
             ) : (
                 <div className="grid gap-3 grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
@@ -186,19 +187,19 @@ export default function MemeScannerPage() {
                                         </div>
                                         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                                             <div className="bg-surface-800/40 rounded-lg p-3 text-center">
-                                                <p className="text-[10px] text-surface-200/40">Price</p>
+                                                <p className="text-[10px] text-surface-200/40">{t('dashboard.ui.price')}</p>
                                                 <p className="text-sm font-bold text-surface-100">${price < 0.001 ? price.toFixed(8) : price.toFixed(6)}</p>
                                             </div>
                                             <div className="bg-surface-800/40 rounded-lg p-3 text-center">
-                                                <p className="text-[10px] text-surface-200/40">Market Cap</p>
+                                                <p className="text-[10px] text-surface-200/40">{t('dashboard.ui.marketCap')}</p>
                                                 <p className="text-sm font-bold text-surface-100">{formatUSD(mcap)}</p>
                                             </div>
                                             <div className="bg-surface-800/40 rounded-lg p-3 text-center">
-                                                <p className="text-[10px] text-surface-200/40">Holders</p>
+                                                <p className="text-[10px] text-surface-200/40">{t('dashboard.ui.holders')}</p>
                                                 <p className="text-sm font-bold text-surface-100">{d?.holderCount || d?.holders || '?'}</p>
                                             </div>
                                             <div className="bg-surface-800/40 rounded-lg p-3 text-center">
-                                                <p className="text-[10px] text-surface-200/40">Progress</p>
+                                                <p className="text-[10px] text-surface-200/40">{t('dashboard.ui.progress')}</p>
                                                 <p className="text-sm font-bold text-surface-100">{d?.progress ? (Number(d.progress) * 100).toFixed(1) + '%' : 'N/A'}</p>
                                             </div>
                                         </div>
@@ -216,13 +217,13 @@ export default function MemeScannerPage() {
                                 return (
                                     <div className="border-t border-white/5 pt-3">
                                         <h4 className="text-sm font-bold text-surface-100 mb-2 flex items-center gap-2">
-                                            <Shield size={14} className="text-orange-400" /> Developer Reputation
+                                            <Shield size={14} className="text-orange-400" /> {t('dashboard.ui.developerReputation')}
                                         </h4>
                                         <div className="flex items-center gap-3 flex-wrap">
                                             <RiskBadge rugs={rugs} />
-                                            <span className="text-xs text-surface-200/50">📦 {total} tokens created</span>
-                                            <span className="text-xs text-surface-200/50">⚠️ {rugs} rug(s)</span>
-                                            {dev?.migratedCount && <span className="text-xs text-surface-200/50">✅ {dev.migratedCount} migrated</span>}
+                                            <span className="text-xs text-surface-200/50">📦 {total} {t('dashboard.ui.tokensCreated')}</span>
+                                            <span className="text-xs text-surface-200/50">⚠️ {rugs} {t('dashboard.ui.rugS')}</span>
+                                            {dev?.migratedCount && <span className="text-xs text-surface-200/50">✅ {dev.migratedCount} {t('dashboard.ui.migrated')}</span>}
                                         </div>
                                         {rugs > 0 && (
                                             <div className="mt-2 flex items-center gap-2 text-xs text-red-400 bg-red-500/10 rounded-lg px-3 py-2">

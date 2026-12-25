@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { useEffect, useState, useCallback, lazy, Suspense } from 'react';
 import { Routes, Route, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import useAuthStore from '@/stores/authStore';
@@ -49,6 +50,7 @@ function SuspenseWrapper({ children }) {
 }
 
 export default function App() {
+    const { t: tr } = useTranslation();
     const { init, loading, isAuthenticated, isOwner, isOwnerView } = useAuthStore();
     const { initTheme } = useThemeStore();
     const [showLogin, setShowLogin] = useState(false);
@@ -74,7 +76,7 @@ export default function App() {
             <div className="min-h-screen bg-surface-900 flex items-center justify-center">
                 <div className="text-center space-y-3">
                     <div className="w-10 h-10 border-2 border-brand-500 border-t-transparent rounded-full animate-spin mx-auto" />
-                    <p className="text-sm text-surface-200/50">Loading {config.appName} {config.appTagline}...</p>
+                    <p className="text-sm text-surface-200/50">{tr('dashboard.ui.loading')} {config.appName} {config.appTagline || tr('dashboard.sidebar.home')}...</p>
                 </div>
             </div>
         );

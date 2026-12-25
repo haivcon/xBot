@@ -1,3 +1,4 @@
+import dashboardI18n from '@/i18n';
 import useExecution from '@/hooks/useExecution';
 import { useState, useEffect, useCallback, useRef, lazy, Suspense } from 'react';
 import { createPortal } from 'react-dom';
@@ -94,6 +95,7 @@ function GasWidget({ chainIndex }) {
    Token Info Card (#11)
    ═══════════════════════════════════════════ */
 function TokenInfoCard({ chainIndex, tokenAddress, symbol }) {
+    const { t: tr } = useTranslation();
     const [info, setInfo] = useState(null);
     const [loading, setLoading] = useState(false);
 
@@ -121,9 +123,9 @@ function TokenInfoCard({ chainIndex, tokenAddress, symbol }) {
                 <span className="text-[10px] font-bold text-surface-100">{symbol || info.tokenSymbol}</span>
             </div>
             <div className="grid grid-cols-2 gap-x-3 gap-y-1.5">
-                {info.marketCap && <div><span className="text-[8px] text-surface-200/30 uppercase">MCap</span><p className="text-[11px] font-semibold text-surface-100">{formatLargeNum(info.marketCap)}</p></div>}
-                {info.liquidity && <div><span className="text-[8px] text-surface-200/30 uppercase">Liq</span><p className="text-[11px] font-semibold text-surface-100">{formatLargeNum(info.liquidity)}</p></div>}
-                {info.volume24h && <div><span className="text-[8px] text-surface-200/30 uppercase">24h Vol</span><p className="text-[11px] font-semibold text-surface-100">{formatLargeNum(info.volume24h)}</p></div>}
+                {info.marketCap && <div><span className="text-[8px] text-surface-200/30 uppercase">{tr('dashboard.ui.marketCap')}</span><p className="text-[11px] font-semibold text-surface-100">{formatLargeNum(info.marketCap)}</p></div>}
+                {info.liquidity && <div><span className="text-[8px] text-surface-200/30 uppercase">{tr('dashboard.ui.liquidity')}</span><p className="text-[11px] font-semibold text-surface-100">{formatLargeNum(info.liquidity)}</p></div>}
+                {info.volume24h && <div><span className="text-[8px] text-surface-200/30 uppercase">{tr('dashboard.ui.volume24h')}</span><p className="text-[11px] font-semibold text-surface-100">{formatLargeNum(info.volume24h)}</p></div>}
                 {info.priceChange24H !== undefined && <div><span className="text-[8px] text-surface-200/30 uppercase">24h Δ</span><p className="text-[11px] font-semibold">{formatChange(info.priceChange24H)}</p></div>}
             </div>
         </div>
@@ -159,7 +161,7 @@ function MiniPriceChart({ chainIndex, tokenAddress, symbol }) {
             <div className="absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-purple-500 to-indigo-500 rounded-t-2xl" />
             <div className="flex items-center gap-2 mb-2">
                 <BarChart3 size={11} className="text-purple-400" />
-                <span className="text-[10px] font-bold text-surface-100">{symbol} — 7D Chart</span>
+                <span className="text-[10px] font-bold text-surface-100">{symbol} {t('dashboard.ui.weekChart')}</span>
             </div>
             {loading ? (
                 <div className="h-10 flex items-center justify-center"><Loader2 size={12} className="animate-spin text-surface-200/30" /></div>
@@ -209,13 +211,13 @@ function RecentTrades({ chainIndex, tokenAddress }) {
                 <div className="divide-y divide-white/[0.03]">
                     {trades.map((trade, i) => {
                         const isBuy = trade.type === 'buy';
-                        const time = new Date(Number(trade.time || Date.now())).toLocaleTimeString('en-US', { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' });
+                        const time = new Date(Number(trade.time || Date.now())).toLocaleTimeString(dashboardI18n.resolvedLanguage, { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' });
                         return (
                             <div key={i} className="px-3 py-1.5 flex items-center gap-2 text-[10px]">
                                 <span className={`w-8 font-bold ${isBuy ? 'text-emerald-400' : 'text-red-400'}`}>{isBuy ? 'BUY' : 'SELL'}</span>
                                 <span className="text-surface-200/40 flex-1">{time}</span>
                                 <span className="text-surface-100">{formatPrice(trade.price)}</span>
-                                <span className="text-surface-200/30 w-16 text-right">${Number(trade.volume || 0).toLocaleString('en-US', { maximumFractionDigits: 0 })}</span>
+                                <span className="text-surface-200/30 w-16 text-right">${Number(trade.volume || 0).toLocaleString(dashboardI18n.resolvedLanguage, { maximumFractionDigits: 0 })}</span>
                             </div>
                         );
                     })}
@@ -229,6 +231,7 @@ function RecentTrades({ chainIndex, tokenAddress }) {
    Top Tokens List — Premium (#14)
    ═══════════════════════════════════════════ */
 function TopTokensList({ chainIndex, onSelectToken }) {
+    const { t: tr } = useTranslation();
     const [tokens, setTokens] = useState([]);
     const [loading, setLoading] = useState(true);
     const [sortBy, setSortBy] = useState('2');
@@ -259,9 +262,9 @@ function TopTokensList({ chainIndex, onSelectToken }) {
     useEffect(() => { load(); }, [load]);
 
     const sortOptions = [
-        { value: '2', label: 'Price Δ' },
-        { value: '5', label: 'Volume' },
-        { value: '6', label: 'MCap' },
+        { value: '2', label: tr('dashboard.ui.priceDelta') },
+        { value: '5', label: tr('dashboard.ui.volume') },
+        { value: '6', label: tr('dashboard.ui.marketCap') },
     ];
     const timeOptions = [
         { value: '1', label: '5m' },
@@ -276,7 +279,7 @@ function TopTokensList({ chainIndex, onSelectToken }) {
             <div className="p-4 border-b border-white/5 flex items-center justify-between">
                 <h3 className="text-sm font-bold text-surface-100 flex items-center gap-2">
                     <TrendingUp size={14} className="text-brand-400" />
-                    Top Tokens
+                    {tr('dashboard.ui.topTokens')}
                 </h3>
                 <div className="flex gap-0.5">
                     {sortOptions.map(o => (
@@ -381,7 +384,7 @@ function TxHistory({ chainIndex }) {
                 <div className="divide-y divide-white/[0.03]">
                     {txs.map((tx, i) => {
                         const isSwap = tx.type?.includes('swap');
-                        const date = tx.createdAt ? new Date(tx.createdAt * 1000).toLocaleString() : '—';
+                        const date = tx.createdAt ? new Date(tx.createdAt * 1000).toLocaleString(dashboardI18n.resolvedLanguage) : '—';
                         const fromAmt = tx.fromAmount != null ? String(tx.fromAmount) : '—';
                         const toAmt = tx.toAmount != null ? String(tx.toAmount) : '';
                         const rate = tx.fromAmount && tx.toAmount && Number(tx.fromAmount) > 0
@@ -517,7 +520,7 @@ function PortfolioCard({ chainIndex, walletAddress }) {
             ) : (
                 <div className="p-3 space-y-2">
                     <div className="flex items-baseline gap-2">
-                        <span className="text-lg font-bold text-surface-100">${Number(data.totalValue || 0).toLocaleString('en-US', { maximumFractionDigits: 2 })}</span>
+                        <span className="text-lg font-bold text-surface-100">${Number(data.totalValue || 0).toLocaleString(dashboardI18n.resolvedLanguage, { maximumFractionDigits: 2 })}</span>
                         {data.pnlPercentage && (
                             <span className={`text-xs font-bold ${Number(data.pnlPercentage) >= 0 ? 'text-emerald-400' : 'text-red-400'}`}>
                                 {Number(data.pnlPercentage) >= 0 ? '+' : ''}{Number(data.pnlPercentage).toFixed(2)}%
@@ -531,7 +534,7 @@ function PortfolioCard({ chainIndex, walletAddress }) {
                         </div>
                     )}
                     <div className="grid grid-cols-3 gap-2 text-center">
-                        {[{ label: '24h PnL', val: data.pnl24h }, { label: '7d PnL', val: data.pnl7d }, { label: 'Tokens', val: data.tokenCount }].map((item, i) => (
+                        {[{ label: t('dashboard.ui.pnlDay'), val: data.pnl24h }, { label: t('dashboard.ui.pnlWeek'), val: data.pnl7d }, { label: t('dashboard.ui.tokens'), val: data.tokenCount }].map((item, i) => (
                             <div key={i}>
                                 <p className="text-[8px] text-surface-200/30 uppercase">{item.label}</p>
                                 <p className="text-[11px] font-semibold text-surface-100">{item.val != null ? (typeof item.val === 'number' || !isNaN(item.val) ? formatLargeNum(item.val) : item.val) : '—'}</p>
@@ -569,7 +572,7 @@ function DexHistoryCard({ chainIndex, walletAddress }) {
             <div className="absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-indigo-500 to-violet-500 rounded-t-2xl" />
             <div className="p-3 border-b border-white/5 flex items-center gap-2">
                 <History size={12} className="text-indigo-400" />
-                <h4 className="text-[11px] font-bold text-surface-100">DEX History</h4>
+                <h4 className="text-[11px] font-bold text-surface-100">{t('dashboard.ui.dexHistory')}</h4>
             </div>
             {loading ? (
                 <div className="p-4 flex justify-center"><Loader2 size={12} className="animate-spin text-surface-200/30" /></div>
@@ -578,7 +581,7 @@ function DexHistoryCard({ chainIndex, walletAddress }) {
             ) : (
                 <div className="divide-y divide-white/[0.03]">
                     {history.map((tx, i) => {
-                        const time = tx.transactionTime ? new Date(Number(tx.transactionTime)).toLocaleString('en-GB', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '—';
+                        const time = tx.transactionTime ? new Date(Number(tx.transactionTime)).toLocaleString(dashboardI18n.resolvedLanguage, { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '—';
                         const isBuy = (tx.tradeDirection || tx.type || '').toLowerCase() === 'buy';
                         return (
                             <div key={i} className="px-3 py-2 flex items-center gap-2 hover:bg-white/[0.02] transition-colors">
@@ -591,7 +594,7 @@ function DexHistoryCard({ chainIndex, walletAddress }) {
                                     </p>
                                     <p className="text-[8px] text-surface-200/25">{time}</p>
                                 </div>
-                                <span className="text-[9px] text-surface-200/40">${Number(tx.amountUsd || tx.totalValueUsd || 0).toLocaleString()}</span>
+                                <span className="text-[9px] text-surface-200/40">${Number(tx.amountUsd || tx.totalValueUsd || 0).toLocaleString(dashboardI18n.resolvedLanguage)}</span>
                                 {tx.txHash && (
                                     <a href={getExplorerTxUrl(chainIndex, tx.txHash)} target="_blank" rel="noopener"
                                         className="text-surface-200/15 hover:text-brand-400 transition-colors">

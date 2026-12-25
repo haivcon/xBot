@@ -1,3 +1,4 @@
+import dashboardI18n from '@/i18n';
 import { ArrowUpRight, ArrowDownRight } from 'lucide-react';
 
 export const CHAINS = {
@@ -49,7 +50,7 @@ export const KNOWN_TOKENS = {
 export function formatPrice(p) {
     const n = Number(p || 0);
     if (n === 0) return '$0.00';
-    return n < 0.01 ? `$${n.toFixed(8)}` : `$${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 4 })}`;
+    return n < 0.01 ? `$${n.toFixed(8)}` : `$${n.toLocaleString(dashboardI18n.resolvedLanguage, { minimumFractionDigits: 2, maximumFractionDigits: 4 })}`;
 }
 
 export function formatChange(pct) {

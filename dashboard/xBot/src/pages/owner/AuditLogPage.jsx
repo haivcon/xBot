@@ -1,3 +1,4 @@
+import dashboardI18n from '@/i18n';
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Shield, Search, Filter, Download, RefreshCw, ChevronLeft, ChevronRight, Calendar, BarChart3 } from 'lucide-react';
@@ -15,6 +16,10 @@ const PAGE_SIZE = 25;
 
 export default function AuditLogPage() {
     const { t } = useTranslation();
+    const [loadFailed, setLoadFailed] = useState(false);
+    const actionName = action => Object.hasOwn(ACTION_ICONS, action) && action !== 'default'
+        ? t(`dashboard.auditLog.${action}`)
+        : String(action || '').replace(/_/g, ' ');
     const [logs, setLogs] = useState([]);
     const [loading, setLoading] = useState(true);
     const [search, setSearch] = useState('');
@@ -41,16 +46,17 @@ export default function AuditLogPage() {
         setLoading(true);
         try {
             const params = new URLSearchParams({ page, limit: PAGE_SIZE });
-            if (search) params.set('q', search);
+            if (debouncedSearch) params.set('q', debouncedSearch);
             if (filter !== 'all') params.set('action', filter);
             const data = await api.get(`/owner/audit-log?${params}`);
+            setLoadFailed(false);
             setLogs(data.logs || []);
             setTotal(data.total || 0);
         } catch (err) {
             console.error('Failed to fetch audit logs:', err);
-            // Generate sample data if endpoint doesn't exist yet
-            setLogs(generateSampleLogs());
-            setTotal(50);
+            setLoadFailed(true);
+            setLogs([]);
+            setTotal(0);
         } finally {
             setLoading(false);
         }
@@ -60,11 +66,11 @@ export default function AuditLogPage() {
 
     const handleExport = () => {
         exportToCsv('audit_log', logs, [
-            { key: 'ts', label: 'Timestamp' },
-            { key: 'action', label: 'Action' },
-            { key: 'userId', label: 'User ID' },
-            { key: 'userName', label: 'User' },
-            { key: 'details', label: 'Details' },
+            { key: 'ts', label: t('dashboard.ui.time') },
+            { key: 'action', label: t('dashboard.ui.action') },
+            { key: 'userId', label: t('dashboard.ui.userID') },
+            { key: 'userName', label: t('dashboard.ui.user') },
+            { key: 'details', label: t('dashboard.ui.details') },
             { key: 'ip', label: 'IP' },
         ]);
     };
@@ -82,11 +88,11 @@ export default function AuditLogPage() {
                     </div>
                     <div>
                         <h1 className="text-xl font-bold text-surface-100">{t('dashboard.auditLog.title', 'Audit Log')}</h1>
-                        <p className="text-xs text-surface-200/40">{t('dashboard.auditLog.eventsRecorded', { count: total })}</p>
+                        <p className="text-xs text-surface-200/40">{loadFailed ? t('dashboard.auditLog.loadFailed') : t('dashboard.auditLog.eventsRecorded', { count: total })}</p>
                     </div>
                 </div>
                 <div className="flex items-center gap-2">
-                    <button onClick={fetchLogs} className="p-2 rounded-xl bg-white/5 hover:bg-white/10 text-surface-200/50 transition-all" title="Refresh">
+                    <button onClick={fetchLogs} className="p-2 rounded-xl bg-white/5 hover:bg-white/10 text-surface-200/50 transition-all" title={t('dashboard.ui.refresh')}>
                         <RefreshCw size={16} className={loading ? 'animate-spin' : ''} />
                     </button>
                     <button onClick={handleExport} className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-surface-200/50 text-xs transition-all">
@@ -125,7 +131,7 @@ export default function AuditLogPage() {
                                     : 'bg-white/5 text-surface-200/40 hover:bg-white/10 border border-transparent'
                             }`}
                         >
-                            {a === 'all' ? t('dashboard.common.all', 'All') : a.replace(/_/g, ' ')}
+                            {a === 'all' ? t('dashboard.common.all', 'All') : actionName(a)}
                         </button>
                     ))}
                 </div>
@@ -158,7 +164,7 @@ export default function AuditLogPage() {
                                 <div className="flex-1 pb-2">
                                     <div className="flex items-center gap-2">
                                         <span className="text-sm">{ACTION_ICONS[log.action] || ACTION_ICONS.default}</span>
-                                        <span className="text-xs font-medium text-surface-100">{(log.action || '').replace(/_/g, ' ')}</span>
+                                        <span className="text-xs font-medium text-surface-100">{actionName(log.action)}</span>
                                         <span className="text-[10px] text-surface-200/30 ml-auto">{formatDate(log.ts || log.createdAt)}</span>
                                     </div>
                                     <p className="text-[11px] text-surface-200/40 mt-0.5">{log.userName || log.userId} — {log.details || '-'}</p>
@@ -175,10 +181,10 @@ export default function AuditLogPage() {
                     <table className="w-full text-left">
                         <thead>
                             <tr className="border-b border-white/5">
-                                <th className="px-4 py-3 text-[10px] font-semibold text-surface-200/30 uppercase">Time</th>
-                                <th className="px-4 py-3 text-[10px] font-semibold text-surface-200/30 uppercase">Action</th>
-                                <th className="px-4 py-3 text-[10px] font-semibold text-surface-200/30 uppercase">User</th>
-                                <th className="px-4 py-3 text-[10px] font-semibold text-surface-200/30 uppercase">Details</th>
+                                <th className="px-4 py-3 text-[10px] font-semibold text-surface-200/30 uppercase">{t('dashboard.ui.time')}</th>
+                                <th className="px-4 py-3 text-[10px] font-semibold text-surface-200/30 uppercase">{t('dashboard.ui.action')}</th>
+                                <th className="px-4 py-3 text-[10px] font-semibold text-surface-200/30 uppercase">{t('dashboard.ui.user')}</th>
+                                <th className="px-4 py-3 text-[10px] font-semibold text-surface-200/30 uppercase">{t('dashboard.ui.details')}</th>
                                 <th className="px-4 py-3 text-[10px] font-semibold text-surface-200/30 uppercase">IP</th>
                             </tr>
                         </thead>
@@ -192,7 +198,7 @@ export default function AuditLogPage() {
                                     </tr>
                                 ))
                             ) : logs.length === 0 ? (
-                                <tr><td colSpan={5} className="px-4 py-12 text-center text-xs text-surface-200/30">{t('dashboard.auditLog.noLogs', 'No audit logs found')}</td></tr>
+                                <tr><td colSpan={5} className="px-4 py-12 text-center text-xs text-surface-200/30">{loadFailed ? '—' : t('dashboard.auditLog.noLogs')}</td></tr>
                             ) : (
                                 logs.map((log, i) => (
                                     <tr key={log.id || i} className="border-b border-white/[0.03] hover:bg-white/[0.02] transition-colors">
@@ -200,7 +206,7 @@ export default function AuditLogPage() {
                                         <td className="px-4 py-3">
                                             <span className="flex items-center gap-1.5 text-xs text-surface-100">
                                                 <span>{ACTION_ICONS[log.action] || ACTION_ICONS.default}</span>
-                                                {(log.action || '').replace(/_/g, ' ')}
+                                                {actionName(log.action)}
                                             </span>
                                         </td>
                                         <td className="px-4 py-3 text-xs text-surface-200/60">{log.userName || log.userId || '-'}</td>
@@ -216,7 +222,7 @@ export default function AuditLogPage() {
                 {/* Pagination */}
                 {totalPages > 1 && (
                     <div className="flex items-center justify-between px-4 py-3 border-t border-white/5">
-                        <span className="text-[10px] text-surface-200/30">Page {page} of {totalPages}</span>
+                        <span className="text-[10px] text-surface-200/30">{t('dashboard.ui.page')} {page} {t('dashboard.ui.of')} {totalPages}</span>
                         <div className="flex items-center gap-1.5">
                             <button onClick={() => setPage(p => Math.max(1, p - 1))} disabled={page <= 1}
                                 className="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-surface-200/50 disabled:opacity-30 transition-all">
@@ -238,20 +244,6 @@ function formatDate(ts) {
     if (!ts) return '-';
     try {
         const d = new Date(typeof ts === 'number' ? ts * 1000 : ts);
-        return d.toLocaleString('en-GB', { day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' });
+        return d.toLocaleString(dashboardI18n.resolvedLanguage, { day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' });
     } catch { return String(ts); }
-}
-
-function generateSampleLogs() {
-    const actions = ['login', 'settings_update', 'swap_execute', 'transfer', 'config_change', 'user_ban', 'broadcast'];
-    const users = ['Admin', 'User_123', 'Trader_456', 'Bot_Manager'];
-    return Array.from({ length: 25 }).map((_, i) => ({
-        id: i + 1,
-        ts: new Date(Date.now() - i * 3600000).toISOString(),
-        action: actions[i % actions.length],
-        userId: String(1000 + i),
-        userName: users[i % users.length],
-        details: `Action performed on ${actions[i % actions.length].replace(/_/g, ' ')}`,
-        ip: `192.168.1.${100 + i}`,
-    }));
 }

@@ -1,3 +1,4 @@
+import dashboardI18n from '@/i18n';
 import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
@@ -38,7 +39,7 @@ function setCachedBalance(walletId, chainIndex, data) {
 
 function formatUsd(val) {
     const n = Number(val || 0);
-    return n < 0.01 && n > 0 ? `$${n.toFixed(6)}` : `$${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    return n < 0.01 && n > 0 ? `$${n.toFixed(6)}` : `$${n.toLocaleString(dashboardI18n.resolvedLanguage, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 }
 
 function shortAddr(addr) {
@@ -63,6 +64,7 @@ function buildExportFileName({ prefix = 'wallets', user, chainIndex, count }) {
 
 /* ── Set PIN Modal ── */
 function SetPinModal({ hasPin, onClose, onDone }) {
+    const { t: tr } = useTranslation();
     const [currentPin, setCurrentPin] = useState('');
     const [newPin, setNewPin] = useState('');
     const [confirmPin, setConfirmPin] = useState('');
@@ -70,9 +72,9 @@ function SetPinModal({ hasPin, onClose, onDone }) {
     const [error, setError] = useState('');
 
     const submit = async () => {
-        if (!/^\d{4,6}$/.test(newPin)) { setError('PIN phải 4-6 chữ số'); return; }
-        if (newPin !== confirmPin) { setError('PIN xác nhận không khớp'); return; }
-        if (hasPin && !currentPin) { setError('Nhập PIN hiện tại'); return; }
+        if (!/^\d{4,6}$/.test(newPin)) { setError(tr('dashboard.ui.pinFormat')); return; }
+        if (newPin !== confirmPin) { setError(tr('dashboard.ui.pinMismatch')); return; }
+        if (hasPin && !currentPin) { setError(tr('dashboard.ui.enterCurrentPIN')); return; }
         setLoading(true); setError('');
         try {
             await api.setPin(newPin, hasPin ? currentPin : undefined);
@@ -87,24 +89,24 @@ function SetPinModal({ hasPin, onClose, onDone }) {
             <div className="bg-surface-900 border border-white/10 rounded-2xl p-6 w-full max-w-sm shadow-2xl animate-fadeIn" onClick={e => e.stopPropagation()}>
                 <div className="flex items-center gap-2 mb-4">
                     <Lock className="text-brand-400" size={20} />
-                    <h3 className="text-lg font-bold text-surface-100">{hasPin ? 'Đổi mã PIN' : 'Thiết lập PIN'}</h3>
+                    <h3 className="text-lg font-bold text-surface-100">{hasPin ? tr('dashboard.ui.changePIN') : tr('dashboard.ui.setPIN')}</h3>
                 </div>
                 <div className="space-y-3 mb-4">
                     {hasPin && (
                         <input type="password" maxLength={6} value={currentPin} onChange={e => setCurrentPin(e.target.value.replace(/\D/g, ''))}
-                            placeholder="PIN hiện tại" className="input-field text-sm text-center tracking-[0.5em]" />
+                            placeholder={tr('dashboard.ui.currentPIN')} className="input-field text-sm text-center tracking-[0.5em]" />
                     )}
                     <input type="password" maxLength={6} value={newPin} onChange={e => setNewPin(e.target.value.replace(/\D/g, ''))}
-                        placeholder="PIN mới (4-6 số)" className="input-field text-sm text-center tracking-[0.5em]" />
+                        placeholder={tr('dashboard.ui.newPIN46Digits')} className="input-field text-sm text-center tracking-[0.5em]" />
                     <input type="password" maxLength={6} value={confirmPin} onChange={e => setConfirmPin(e.target.value.replace(/\D/g, ''))}
-                        placeholder="Xác nhận PIN" className="input-field text-sm text-center tracking-[0.5em]" />
+                        placeholder={tr('dashboard.ui.confirmPIN')} className="input-field text-sm text-center tracking-[0.5em]" />
                 </div>
                 {error && <p className="text-xs text-red-400 mb-3">{error}</p>}
                 <div className="flex gap-3">
-                    <button onClick={onClose} className="btn-secondary flex-1 text-sm">Hủy</button>
+                    <button onClick={onClose} className="btn-secondary flex-1 text-sm">{tr('dashboard.ui.cancelLabel')}</button>
                     <button onClick={submit} disabled={loading} className="btn-primary flex-1 text-sm flex items-center justify-center gap-2">
                         {loading ? <Loader2 size={14} className="animate-spin" /> : <Lock size={14} />}
-                        {hasPin ? 'Đổi PIN' : 'Đặt PIN'}
+                        {hasPin ? tr('dashboard.ui.changePIN') : tr('dashboard.ui.setPIN')}
                     </button>
                 </div>
             </div>
@@ -114,6 +116,7 @@ function SetPinModal({ hasPin, onClose, onDone }) {
 
 /* ── PIN Verify Modal (for sensitive operations) ── */
 function PinVerifyModal({ onVerified, onClose }) {
+    const { t: tr } = useTranslation();
     const [pin, setPin] = useState('');
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
@@ -123,7 +126,7 @@ function PinVerifyModal({ onVerified, onClose }) {
         try {
             const res = await api.verifyPin(pin);
             if (res.valid) { cachePinVerified(); onVerified(pin); }
-            else { setError('Mã PIN không đúng'); }
+            else { setError(tr('dashboard.ui.incorrectPIN')); }
         } catch (err) { setError(err.message); }
         finally { setLoading(false); }
     };
@@ -133,16 +136,16 @@ function PinVerifyModal({ onVerified, onClose }) {
             <div className="bg-surface-900 border border-white/10 rounded-2xl p-6 w-full max-w-xs shadow-2xl animate-fadeIn" onClick={e => e.stopPropagation()}>
                 <div className="flex items-center gap-2 mb-4">
                     <Lock className="text-amber-400" size={20} />
-                    <h3 className="text-lg font-bold text-surface-100">Nhập PIN</h3>
+                    <h3 className="text-lg font-bold text-surface-100">{tr('dashboard.ui.enterPIN')}</h3>
                 </div>
                 <input type="password" maxLength={6} value={pin} onChange={e => setPin(e.target.value.replace(/\D/g, ''))}
                     onKeyDown={e => e.key === 'Enter' && submit()}
                     placeholder="••••" className="input-field text-sm text-center tracking-[0.5em] mb-3" autoFocus />
                 {error && <p className="text-xs text-red-400 mb-3">{error}</p>}
                 <div className="flex gap-3">
-                    <button onClick={onClose} className="btn-secondary flex-1 text-sm">Hủy</button>
+                    <button onClick={onClose} className="btn-secondary flex-1 text-sm">{tr('dashboard.ui.cancelLabel')}</button>
                     <button onClick={submit} disabled={loading || pin.length < 4} className="btn-primary flex-1 text-sm">
-                        {loading ? <Loader2 size={14} className="animate-spin" /> : 'Xác nhận'}
+                        {loading ? <Loader2 size={14} className="animate-spin" /> : tr('dashboard.ui.confirmLabel')}
                     </button>
                 </div>
             </div>
@@ -152,6 +155,7 @@ function PinVerifyModal({ onVerified, onClose }) {
 
 /* ── Portfolio Chart (SVG sparkline) ── */
 function PortfolioChart({ days = 30 }) {
+    const { t: tr } = useTranslation();
     const [data, setData] = useState([]);
     const [loading, setLoading] = useState(true);
 
@@ -176,7 +180,7 @@ function PortfolioChart({ days = 30 }) {
     return (
         <div className="glass-card p-3">
             <div className="flex items-center justify-between mb-1">
-                <span className="text-[10px] text-surface-200/40 flex items-center gap-1"><BarChart3 size={10} /> Portfolio {days}d</span>
+                <span className="text-[10px] text-surface-200/40 flex items-center gap-1"><BarChart3 size={10} /> {tr('dashboard.ui.portfolio')} {days}d</span>
                 <span className={`text-[10px] font-bold ${isUp ? 'text-emerald-400' : 'text-red-400'}`}>
                     {formatUsd(values[values.length - 1])}
                 </span>
@@ -238,7 +242,7 @@ function CreateWalletModal({ currentCount, limit, onClose, onCreated }) {
     };
 
     const downloadCsv = () => {
-        const timestamp = new Date().toLocaleString();
+        const timestamp = new Date().toLocaleString(dashboardI18n.resolvedLanguage);
         let text = 'Private Key,Seed Phrase,Wallet Name,Address,Creation Time\n';
         text += results.items.map(r => `${r.privateKey},"${r.seedPhrase || ''}","${r.wallet?.name || ''}",${r.wallet?.address},"${timestamp}"`).join('\n');
         const blob = new Blob(['\uFEFF' + text], { type: 'text/csv;charset=utf-8;' });
@@ -259,18 +263,18 @@ function CreateWalletModal({ currentCount, limit, onClose, onCreated }) {
                         <p className="text-xs text-surface-200/50 mb-6">{t('dashboard.walletPage.createDesc', 'A new trading wallet will be created on X Layer. Save the private key securely — it will only be shown once.')}</p>
                         
                         <div className="mb-4">
-                            <label className="text-[10px] uppercase tracking-wider text-surface-200/40 mb-1 block">Chain</label>
+                            <label className="text-[10px] uppercase tracking-wider text-surface-200/40 mb-1 block">{t('dashboard.ui.chain')}</label>
                             <CustomSelect value={chainIndex} onChange={setChainIndex} size="sm" options={CHAIN_OPTIONS.map(c => ({ value: c.value, label: c.label }))} />
                         </div>
 
                         <div className="flex gap-4 mb-6">
                             <div className="flex-1">
-                                <label className="text-[10px] uppercase tracking-wider text-surface-200/40 mb-1 block">Seed Phrase</label>
-                                <CustomSelect value={seedType} onChange={setSeedType} size="sm" options={[{value: 12, label: '12 Words'}, {value: 24, label: '24 Words'}]} />
+                                <label className="text-[10px] uppercase tracking-wider text-surface-200/40 mb-1 block">{t('dashboard.ui.seedPhrase')}</label>
+                                <CustomSelect value={seedType} onChange={setSeedType} size="sm" options={[{value: 12, label: t('dashboard.ui.words', { count: 12 })}, {value: 24, label: t('dashboard.ui.words', { count: 24 })}]} />
                             </div>
                             <div className="flex-[1.5]">
                                 <label className="text-[10px] uppercase tracking-wider text-surface-200/40 mb-1 block">
-                                    {t('dashboard.walletPage.walletAmount', 'Number of wallets to create')} (Max: {maxCreate})
+                                    {t('dashboard.walletPage.walletAmount', 'Number of wallets to create')} {t('dashboard.ui.max')} {maxCreate})
                                 </label>
                                 <input 
                                     type="number" 
@@ -325,7 +329,7 @@ function CreateWalletModal({ currentCount, limit, onClose, onCreated }) {
                                             </code>
                                             {r.seedPhrase && (
                                                 <>
-                                                    <label className="text-[10px] uppercase tracking-wider text-surface-200/40 mb-1 block">Seed Phrase</label>
+                                                    <label className="text-[10px] uppercase tracking-wider text-surface-200/40 mb-1 block">{t('dashboard.ui.seedPhrase')}</label>
                                                     <code className="block bg-surface-900/50 px-3 py-2 rounded-lg text-xs text-emerald-400/80 break-all">
                                                         {showKey ? r.seedPhrase : '••••••••••••••••••••••••••••••••••••••••••••••••'}
                                                     </code>
@@ -489,9 +493,9 @@ function ImportWalletModal({ currentCount, limit, onClose, onImported }) {
                             </p>
                             <p className="text-[10px] text-surface-200/60 leading-relaxed font-mono mt-1">
                                 {t('dashboard.walletPage.importFormatInfo', 'Định dạng hỗ trợ file TXT/CSV (mỗi ví 1 dòng):')}
-                                <br />• 0x123...abc <span className="text-surface-200/40">(chỉ có Private Key)</span>
-                                <br />• 0x123...abc, Wallet Name <span className="text-surface-200/40">(Private Key phẩy Tên ví)</span>
-                                <br />• 0x123...abc Wallet Name <span className="text-surface-200/40">(Private Key khoảng trắng Tên ví)</span>
+                                <br />• 0x123...abc <span className="text-surface-200/40">{t('dashboard.ui.privateKeyOnly')}</span>
+                                <br />• 0x123...abc, {t('dashboard.ui.walletExample')} <span className="text-surface-200/40">{t('dashboard.ui.privateKeyWalletName')}</span>
+                                <br />• 0x123...abc {t('dashboard.ui.walletExample')} <span className="text-surface-200/40">{t('dashboard.ui.privateKeySpaceName')}</span>
                             </p>
                         </div>
 
@@ -515,7 +519,7 @@ function ImportWalletModal({ currentCount, limit, onClose, onImported }) {
                                             value={row.key}
                                             onChange={e => updateRow(i, 'key', e.target.value)}
                                             onPaste={i === 0 ? handlePaste : undefined}
-                                            placeholder="0x... (private key)"
+                                            placeholder={t('dashboard.ui.privateKeyExample')}
                                             className="w-full bg-surface-800/80 border border-white/[0.08] rounded-lg px-2.5 py-2 text-[11px] text-surface-100 outline-none focus:border-brand-500/40 font-mono"
                                             autoComplete="off"
                                         />
@@ -683,7 +687,7 @@ function ExportKeyModal({ walletId, walletAddress, onClose }) {
                             </p>
                         </div>
                         <p className="text-xs text-surface-200/50 mb-3">
-                            Wallet: <code className="text-brand-400 text-[10px] break-all">{walletAddress}</code>
+                            {t('dashboard.ui.wallet')}: <code className="text-brand-400 text-[10px] break-all">{walletAddress}</code>
                         </p>
                         <input type="password" maxLength={6} value={pin} onChange={e => setPin(e.target.value.replace(/\D/g, ''))}
                             onKeyDown={e => e.key === 'Enter' && handlePinSubmit()}
@@ -706,7 +710,7 @@ function ExportKeyModal({ walletId, walletAddress, onClose }) {
                             </p>
                         </div>
                         <p className="text-xs text-surface-200/50 mb-4">
-                            Wallet: <code className="text-brand-400 text-[10px] break-all">{walletAddress}</code>
+                            {t('dashboard.ui.wallet')}: <code className="text-brand-400 text-[10px] break-all">{walletAddress}</code>
                         </p>
                         <div className="flex gap-3">
                             <button onClick={onClose} className="btn-secondary flex-1 text-sm">{t('dashboard.common.cancel')}</button>
@@ -1197,7 +1201,7 @@ function WalletCard({ wallet, onRefresh, onSetDefault, onDelete, onRename, onTag
                             <a href={`${explorer}/address/${wallet.address}`} target="_blank" rel="noopener" className="text-surface-200/30 hover:text-brand-400 transition-colors">
                                 <ExternalLink size={9} />
                             </a>
-                            {needsBackup && <span className="text-[7px] px-1 py-0.5 rounded bg-amber-500/10 text-amber-400 border border-amber-500/20">⚠️ Backup</span>}
+                            {needsBackup && <span className="text-[7px] px-1 py-0.5 rounded bg-amber-500/10 text-amber-400 border border-amber-500/20">{t('dashboard.ui.backup')}</span>}
                         </div>
                     </div>
                     <div className="text-right flex-shrink-0">
@@ -1213,7 +1217,7 @@ function WalletCard({ wallet, onRefresh, onSetDefault, onDelete, onRename, onTag
                 {balance?.tokens?.length > 0 && (
                     <>
                         <button onClick={() => setExpanded(!expanded)} className="w-full px-3 py-1.5 border-t border-white/5 flex items-center justify-between text-[10px] text-surface-200/40 hover:bg-white/[0.02] transition-colors">
-                            <span>{balance.tokens.length} token{balance.tokens.length > 1 ? 's' : ''}</span>
+                            <span>{balance.tokens.length} {t('dashboard.ui.token')}{balance.tokens.length > 1 ? 's' : ''}</span>
                             <ChevronDown size={10} className={`transition-transform ${expanded ? 'rotate-180' : ''}`} />
                         </button>
                         {expanded && (
@@ -1232,7 +1236,7 @@ function WalletCard({ wallet, onRefresh, onSetDefault, onDelete, onRename, onTag
                                             </div>
                                             <div className="flex-1 min-w-0">
                                                 <p className="text-[10px] font-medium text-surface-100">{token.symbol}</p>
-                                                <p className="text-[9px] text-surface-200/30">{bal.toLocaleString('en-US', { maximumFractionDigits: 4 })}</p>
+                                                <p className="text-[9px] text-surface-200/30">{bal.toLocaleString(dashboardI18n.resolvedLanguage, { maximumFractionDigits: 4 })}</p>
                                             </div>
                                             <div className="text-right flex-shrink-0">
                                                 <p className="text-[10px] text-surface-100">{formatUsd(usd)}</p>
@@ -1542,7 +1546,7 @@ export default function WalletsPage() {
 
     // Bulk delete
     const handleBulkDelete = async () => {
-        if (!confirm(t('dashboard.walletPage.bulkDeleteConfirm', `Delete ${selectedIds.size} wallets?`))) return;
+        if (!confirm(t('dashboard.walletPage.bulkDeleteConfirm', { count: selectedIds.size }))) return;
         try {
             await Promise.all([...selectedIds].map(id => api.deleteWallet(id)));
             loadWallets(true);
@@ -1572,7 +1576,7 @@ export default function WalletsPage() {
                         <p className="text-xs text-surface-200/40">{wallets.length}/{walletLimit} {t('dashboard.tradingUx.wallets', 'wallets')}</p>
                         {totalPortfolio !== null && totalPortfolio > 0 && (
                             <span className="text-xs font-bold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-lg border border-emerald-500/20">
-                                Total: {formatUsd(totalPortfolio)}
+                                {t('dashboard.ui.totalLabel')} {formatUsd(totalPortfolio)}
                             </span>
                         )}
                     </div>
@@ -1739,7 +1743,7 @@ export default function WalletsPage() {
                     </div>
 
                     {/* View mode toggle */}
-                    <button onClick={toggleViewMode} className="btn-secondary text-[11px] flex items-center gap-1 px-2 py-1.5" title={viewMode === 'grid' ? 'List view' : 'Grid view'}>
+                    <button onClick={toggleViewMode} className="btn-secondary text-[11px] flex items-center gap-1 px-2 py-1.5" title={viewMode === 'grid' ? t('dashboard.ui.listView') : t('dashboard.ui.gridView')}>
                         {viewMode === 'grid' ? <List size={11} /> : <LayoutGrid size={11} />}
                     </button>
                 </div>
@@ -1774,7 +1778,7 @@ export default function WalletsPage() {
                         onClick={() => setShowBulkExport(true)}
                         className="text-[10px] flex items-center gap-1 px-2.5 py-1 rounded-lg bg-brand-500/10 text-brand-400 hover:bg-brand-500/20 transition-colors"
                     >
-                        <Download size={10} /> {t('dashboard.walletPage.exportBulkTitle', 'Export', { count: '' }).trim()}
+                        <Download size={10} /> {t('dashboard.settingsPage.export')}
                     </button>
                     <button
                         onClick={handleBulkDelete}

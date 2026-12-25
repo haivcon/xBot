@@ -1,3 +1,4 @@
+import dashboardI18n from '@/i18n';
 import { useState, useEffect, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Shield, UserCheck, AlertTriangle, X, Loader2 } from 'lucide-react';
@@ -13,10 +14,10 @@ const QUESTION_TYPES = [
     { key: 'crypto', emoji: '₿', color: '#ef4444', diff: 3 },
 ];
 const PRESETS = [
-    { id: 'mathOnly', label: '🎯 Math Only', w: { math: 100, physics: 0, chemistry: 0, okx: 0, crypto: 0 } },
-    { id: 'crypto', label: '💰 Crypto Focus', w: { math: 20, physics: 0, chemistry: 0, okx: 40, crypto: 40 } },
-    { id: 'academic', label: '📚 Academic', w: { math: 40, physics: 30, chemistry: 30, okx: 0, crypto: 0 } },
-    { id: 'balanced', label: '⚖️ Balanced', w: { math: 20, physics: 20, chemistry: 20, okx: 20, crypto: 20 } },
+    { id: 'mathOnly', emoji: '🎯', labelKey: 'dashboard.ui.mathOnly', w: { math: 100, physics: 0, chemistry: 0, okx: 0, crypto: 0 } },
+    { id: 'crypto', emoji: '💰', labelKey: 'dashboard.ui.cryptoFocus', w: { math: 20, physics: 0, chemistry: 0, okx: 40, crypto: 40 } },
+    { id: 'academic', emoji: '📚', labelKey: 'dashboard.ui.academic', w: { math: 40, physics: 30, chemistry: 30, okx: 0, crypto: 0 } },
+    { id: 'balanced', emoji: '⚖️', labelKey: 'dashboard.ui.balanced', w: { math: 20, physics: 20, chemistry: 20, okx: 20, crypto: 20 } },
 ];
 const TEMPLATE_VARS = [
     { var: '{group}', desc: 'Group name' },
@@ -109,7 +110,7 @@ export default function WelcomeTab({ group, onRefresh }) {
             {lastSynced && (
                 <div className="flex items-center gap-2 text-[10px] text-emerald-400/70 -mb-2">
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                    ⚡ {t('dashboard.common.synced') || 'Synced with Telegram'} · {new Date(lastSynced).toLocaleTimeString()}
+                    ⚡ {t('dashboard.common.synced') || 'Synced with Telegram'} · {new Date(lastSynced).toLocaleTimeString(dashboardI18n.resolvedLanguage)}
                     <span className="text-surface-200/30">· {t('dashboard.common.autoRefresh') || 'auto-refresh 30s'}</span>
                 </div>
             )}
@@ -213,7 +214,7 @@ export default function WelcomeTab({ group, onRefresh }) {
                                         className={`text-[10px] px-2 py-1 rounded-lg transition-all border ${isActive
                                             ? 'bg-brand-500/15 text-brand-400 border-brand-500/30'
                                             : 'bg-white/[0.02] text-surface-200/40 border-transparent hover:bg-white/5 hover:text-surface-200/60'}`}>
-                                        {p.label}
+                                        {p.emoji} {t(p.labelKey)}
                                     </button>
                                 );
                             })}
@@ -221,7 +222,7 @@ export default function WelcomeTab({ group, onRefresh }) {
 
                         {/* Stacked bar chart */}
                         {totalW > 0 && (
-                            <div className="h-3 rounded-full overflow-hidden flex bg-surface-700/50" title="Weight distribution">
+                            <div className="h-3 rounded-full overflow-hidden flex bg-surface-700/50" title={t('dashboard.ui.weightDistribution')}>
                                 {QUESTION_TYPES.map(q => {
                                     const pct = ((w[q.key] || 0) / totalW) * 100;
                                     if (pct <= 0) return null;

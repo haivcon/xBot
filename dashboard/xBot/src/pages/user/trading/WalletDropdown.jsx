@@ -1,3 +1,4 @@
+import dashboardI18n from '@/i18n';
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
@@ -85,7 +86,7 @@ export default function WalletDropdown({ wallets = [], value, onChange, accentCo
         if (n < 0.01) return `$${n.toFixed(6)}`;
         if (n < 1) return `$${n.toFixed(4)}`;
         if (n < 1000) return `$${n.toFixed(2)}`;
-        return `$${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+        return `$${n.toLocaleString(dashboardI18n.resolvedLanguage, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
     };
     const formatQty = (v) => {
         const n = Number(v);
@@ -93,7 +94,7 @@ export default function WalletDropdown({ wallets = [], value, onChange, accentCo
         if (n < 0.0001) return n.toFixed(8);
         if (n < 1) return n.toFixed(6);
         if (n < 1000) return n.toFixed(4);
-        return n.toLocaleString('en-US', { maximumFractionDigits: 4 });
+        return n.toLocaleString(dashboardI18n.resolvedLanguage, { maximumFractionDigits: 4 });
     };
 
     const selectedBal = selected ? balances[selected.id] : null;
@@ -160,7 +161,7 @@ export default function WalletDropdown({ wallets = [], value, onChange, accentCo
                 </div>
                 <div className="flex-1 min-w-0 text-left">
                     <div className="text-xs font-semibold text-surface-100 truncate">
-                        {selected ? (selected.walletName || `Wallet ${selected.id}`) : 'Select wallet'}
+                        {selected ? (selected.walletName || `Wallet ${selected.id}`) : t('dashboard.mySpace.tipSelectWallet')}
                     </div>
                     {selected && (
                         <div className="text-[9px] font-mono text-surface-200/25">{selected.address?.slice(0, 8)}...{selected.address?.slice(-6)}</div>

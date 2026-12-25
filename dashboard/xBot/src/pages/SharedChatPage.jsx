@@ -1,3 +1,4 @@
+import dashboardI18n from '@/i18n';
 import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -128,7 +129,7 @@ export default function SharedChatPage() {
     }
 
     const messages = data.messages || [];
-    const sharedDate = data.sharedAt ? new Date(data.sharedAt).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' }) : '';
+    const sharedDate = data.sharedAt ? new Date(data.sharedAt).toLocaleDateString(dashboardI18n.resolvedLanguage, { year: 'numeric', month: 'long', day: 'numeric' }) : '';
 
     return (
         <div className="min-h-screen bg-surface-900 flex flex-col">

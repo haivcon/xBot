@@ -65,9 +65,9 @@ export default function ConfigPage() {
 
     const tabs = [
         { id: 'one-connect', label: 'ONE Connect', icon: PlugZap },
-        { id: 'keys', label: 'API Keys', icon: Key },
-        { id: 'blocks', label: 'Blocked', icon: ShieldAlert },
-        { id: 'coowners', label: 'Co-Owners', icon: Users },
+        { id: 'keys', label: t('dashboard.ui.apiKeys'), icon: Key },
+        { id: 'blocks', label: t('dashboard.ui.blocked'), icon: ShieldAlert },
+        { id: 'coowners', label: t('dashboard.ui.coOwners'), icon: Users },
     ];
 
     return (
@@ -106,21 +106,21 @@ export default function ConfigPage() {
                                     <h3 className="font-semibold text-surface-100 flex items-center gap-2">
                                         <PlugZap size={16} className="text-brand-400" /> ONE Connect
                                     </h3>
-                                    <p className="text-xs text-surface-200/50 mt-1">Private 9Router orchestration. Credentials remain server-side.</p>
+                                    <p className="text-xs text-surface-200/50 mt-1">{t('dashboard.ui.routerPrivacy')}</p>
                                 </div>
                                 <span className={oneConnect?.connected ? 'badge-success' : 'badge-warning'}>
-                                    {oneConnect?.connected ? 'Connected' : 'Disconnected'}
+                                    {oneConnect?.connected ? t('dashboard.ui.connected') : t('dashboard.ui.disconnected')}
                                 </span>
                             </div>
                             <div className="p-5 space-y-4">
                                 <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm">
-                                    <div><p className="text-surface-200/40 text-xs">Configured</p><p className="text-surface-100">{oneConnect?.configured ? 'Yes' : 'No'}</p></div>
-                                    <div><p className="text-surface-200/40 text-xs">Models</p><p className="text-surface-100">{oneConnect?.modelCount || 0}</p></div>
-                                    <div><p className="text-surface-200/40 text-xs">Requests</p><p className="text-surface-100">{oneConnect?.usage?.requests || 0}</p></div>
-                                    <div><p className="text-surface-200/40 text-xs">Tokens</p><p className="text-surface-100">{oneConnect?.usage?.totalTokens || 0}</p></div>
+                                    <div><p className="text-surface-200/40 text-xs">{t('dashboard.ui.configured')}</p><p className="text-surface-100">{oneConnect?.configured ? t('dashboard.common.yes') : t('dashboard.common.no')}</p></div>
+                                    <div><p className="text-surface-200/40 text-xs">{t('dashboard.ui.models')}</p><p className="text-surface-100">{oneConnect?.modelCount || 0}</p></div>
+                                    <div><p className="text-surface-200/40 text-xs">{t('dashboard.ui.requests')}</p><p className="text-surface-100">{oneConnect?.usage?.requests || 0}</p></div>
+                                    <div><p className="text-surface-200/40 text-xs">{t('dashboard.ui.tokens')}</p><p className="text-surface-100">{oneConnect?.usage?.totalTokens || 0}</p></div>
                                 </div>
                                 {!oneConnect?.featureEnabled && (
-                                    <p className="text-sm text-amber-400">Enable ROUTER_ENABLED at startup before connecting.</p>
+                                    <p className="text-sm text-amber-400">{t('dashboard.ui.enableRouterHint')}</p>
                                 )}
                                 {oneConnectError && <p className="text-sm text-red-400">{oneConnectError}</p>}
                                 <button
@@ -129,7 +129,7 @@ export default function ConfigPage() {
                                     className={oneConnect?.connected ? 'btn-secondary' : 'btn-primary'}
                                 >
                                     <RefreshCw size={14} className={oneConnectBusy ? 'animate-spin' : ''} />
-                                    {oneConnect?.connected ? 'Disconnect' : 'Connect'}
+                                    {oneConnect?.connected ? t('dashboard.ui.disconnect') : t('dashboard.ui.connect')}
                                 </button>
                             </div>
                         </div>
@@ -139,17 +139,17 @@ export default function ConfigPage() {
                     {activeTab === 'keys' && (
                         <div className="glass-card overflow-hidden">
                             <div className="px-5 py-3 border-b border-white/5 flex items-center justify-between">
-                                <h3 className="font-semibold text-surface-100 flex items-center gap-2"><Key size={16} className="text-brand-400" /> User API Keys</h3>
-                                <span className="text-xs text-surface-200/40">{aiKeys.length} keys</span>
+                                <h3 className="font-semibold text-surface-100 flex items-center gap-2"><Key size={16} className="text-brand-400" /> {t('dashboard.ui.userAPIKeys')}</h3>
+                                <span className="text-xs text-surface-200/40">{aiKeys.length} {t('dashboard.ui.keys')}</span>
                             </div>
                             <div className="overflow-x-auto">
                                 <table className="w-full text-sm">
                                     <thead>
                                         <tr className="border-b border-white/5">
-                                            <th className="text-left px-5 py-3 text-surface-200/50 font-medium">User ID</th>
-                                            <th className="text-left px-5 py-3 text-surface-200/50 font-medium">Name</th>
-                                            <th className="text-left px-5 py-3 text-surface-200/50 font-medium">Provider</th>
-                                            <th className="text-left px-5 py-3 text-surface-200/50 font-medium">Key (masked)</th>
+                                            <th className="text-left px-5 py-3 text-surface-200/50 font-medium">{t('dashboard.ui.userID')}</th>
+                                            <th className="text-left px-5 py-3 text-surface-200/50 font-medium">{t('dashboard.ui.name')}</th>
+                                            <th className="text-left px-5 py-3 text-surface-200/50 font-medium">{t('dashboard.ui.provider')}</th>
+                                            <th className="text-left px-5 py-3 text-surface-200/50 font-medium">{t('dashboard.ui.keyMasked')}</th>
                                             <th className="text-right px-5 py-3 text-surface-200/50 font-medium">{t('dashboard.common.actions')}</th>
                                         </tr>
                                     </thead>
@@ -166,7 +166,7 @@ export default function ConfigPage() {
                                                 </td>
                                                 <td className="px-5 py-3 text-right">
                                                     <button onClick={() => handleBlockUser(k.userId)} className="text-xs text-red-400 hover:text-red-300 font-medium">
-                                                        Block
+                                                        {t('dashboard.ui.block')}
                                                     </button>
                                                 </td>
                                             </tr>
@@ -181,15 +181,15 @@ export default function ConfigPage() {
                     {activeTab === 'blocks' && (
                         <div className="glass-card overflow-hidden">
                             <div className="px-5 py-3 border-b border-white/5">
-                                <h3 className="font-semibold text-surface-100 flex items-center gap-2"><ShieldAlert size={16} className="text-red-400" /> Blocked from API Keys</h3>
+                                <h3 className="font-semibold text-surface-100 flex items-center gap-2"><ShieldAlert size={16} className="text-red-400" /> {t('dashboard.ui.blockedFromAPIKeys')}</h3>
                             </div>
                             <div className="overflow-x-auto">
                                 <table className="w-full text-sm">
                                     <thead>
                                         <tr className="border-b border-white/5">
-                                            <th className="text-left px-5 py-3 text-surface-200/50 font-medium">User ID</th>
-                                            <th className="text-left px-5 py-3 text-surface-200/50 font-medium">Reason</th>
-                                            <th className="text-left px-5 py-3 text-surface-200/50 font-medium">Blocked By</th>
+                                            <th className="text-left px-5 py-3 text-surface-200/50 font-medium">{t('dashboard.ui.userID')}</th>
+                                            <th className="text-left px-5 py-3 text-surface-200/50 font-medium">{t('dashboard.ui.reason')}</th>
+                                            <th className="text-left px-5 py-3 text-surface-200/50 font-medium">{t('dashboard.ui.blockedBy')}</th>
                                             <th className="text-right px-5 py-3 text-surface-200/50 font-medium">{t('dashboard.common.actions')}</th>
                                         </tr>
                                     </thead>
@@ -203,7 +203,7 @@ export default function ConfigPage() {
                                                 <td className="px-5 py-3 text-surface-200/60 text-xs">{b.addedBy || '—'}</td>
                                                 <td className="px-5 py-3 text-right">
                                                     <button onClick={() => handleUnblockUser(b.userId)} className="text-xs text-emerald-400 hover:text-emerald-300 font-medium">
-                                                        Unblock
+                                                        {t('dashboard.ui.unblock')}
                                                     </button>
                                                 </td>
                                             </tr>
@@ -218,7 +218,7 @@ export default function ConfigPage() {
                     {activeTab === 'coowners' && (
                         <div className="glass-card overflow-hidden">
                             <div className="px-5 py-3 border-b border-white/5">
-                                <h3 className="font-semibold text-surface-100 flex items-center gap-2"><Users size={16} className="text-amber-400" /> Co-Owners</h3>
+                                <h3 className="font-semibold text-surface-100 flex items-center gap-2"><Users size={16} className="text-amber-400" /> {t('dashboard.ui.coOwners')}</h3>
                             </div>
                             {coOwners.length === 0 ? (
                                 <div className="p-8 text-center text-surface-200/40">{t('dashboard.common.noData')}</div>

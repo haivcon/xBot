@@ -7,111 +7,95 @@ import useThemeStore from '@/stores/themeStore';
 import { assetUrl } from '@/utils/assetUrl';
 
 const INSTALL_TABS = {
-    en: [
+    "en": [
         {
-            id: 'prep',
-            title: '1. Preparation',
-            desc: 'Get API Keys & Bot Token',
-            steps: [
-                { comment: "# Get Telegram Token via @BotFather", cmd: "/newbot" },
-                { comment: "# Get OKX API Keys at OKX Developer Portal", cmd: "Project -> API Key, Secret, Passphrase" },
-                { comment: "# Get Google Gemini API Key", cmd: "aistudio.google.com/apikey" }
+            "id": "prep",
+            "commands": [
+                "/newbot",
+                "Project -> API Key, Secret, Passphrase",
+                "aistudio.google.com/apikey"
             ]
         },
         {
-            id: 'setup',
-            title: '2. Local Setup',
-            desc: 'Clone code & config env',
-            steps: [
-                { comment: "# Clone repo & install dependencies", cmd: "git clone https://github.com/haivcon/xbot.git\ncd xbot && npm install" },
-                { comment: "# Create & configure .env file", cmd: "cp .env.example .env\nnano .env" },
-                { comment: "# Generate a random 32-char wallet secret", cmd: "node -e \"console.log(require('crypto').randomBytes(16).toString('hex'))\"" },
-                { comment: "# Test locally", cmd: "node index.js" }
+            "id": "setup",
+            "commands": [
+                "git clone https://github.com/haivcon/xbot.git\ncd xbot && npm install",
+                "cp .env.example .env\nnano .env",
+                "node -e \"console.log(require('crypto').randomBytes(16).toString('hex'))\"",
+                "node index.js"
             ]
         },
         {
-            id: 'vps',
-            title: '3. Cloud VPS',
-            desc: 'Deploy on Ubuntu 22.04',
-            steps: [
-                { comment: "# Update & Install Node.js 18", cmd: "sudo apt update && sudo apt upgrade -y\ncurl -fsSL https://deb.nodesource.com/setup_18.x | sudo -E bash -\nsudo apt install -y nodejs git build-essential" },
-                { comment: "# Install PM2 & Clone code on server", cmd: "sudo npm install -g pm2\ncd ~\ngit clone https://github.com/haivcon/xbot.git\ncd xbot && npm install" },
-                { comment: "# Edit .env, Build Dashboard & Start Bot 24/7", cmd: "cp .env.example .env\nnano .env\ncd dashboard && npm install && npm run build && cd ..\npm2 start index.js --name xbot\npm2 startup\npm2 save" },
-                { comment: "# Allow Firewall ports", cmd: "sudo ufw allow 22 && sudo ufw allow 80 && sudo ufw allow 443\nsudo ufw enable" }
+            "id": "vps",
+            "commands": [
+                "sudo apt update && sudo apt upgrade -y\ncurl -fsSL https://deb.nodesource.com/setup_18.x | sudo -E bash -\nsudo apt install -y nodejs git build-essential",
+                "sudo npm install -g pm2\ncd ~\ngit clone https://github.com/haivcon/xbot.git\ncd xbot && npm install",
+                "cp .env.example .env\nnano .env\ncd dashboard && npm install && npm run build && cd ..\npm2 start index.js --name xbot\npm2 startup\npm2 save",
+                "sudo ufw allow 22 && sudo ufw allow 80 && sudo ufw allow 443\nsudo ufw enable"
             ]
         },
         {
-            id: 'domain',
-            title: '4. Domain & SSL',
-            desc: 'Secure with Nginx',
-            steps: [
-                { comment: "# Install Nginx & Route proxy_pass to port 3000", cmd: "sudo apt install -y nginx\nsudo nano /etc/nginx/sites-available/xbot" },
-                { comment: "# Apply Nginx configuration", cmd: "sudo ln -s /etc/nginx/sites-available/xbot /etc/nginx/sites-enabled/\nsudo rm /etc/nginx/sites-enabled/default\nsudo nginx -t && sudo systemctl restart nginx" },
-                { comment: "# Install SSL via Certbot", cmd: "sudo apt install -y certbot python3-certbot-nginx\nsudo certbot --nginx -d yourdomain.com" }
+            "id": "domain",
+            "commands": [
+                "sudo apt install -y nginx\nsudo nano /etc/nginx/sites-available/xbot",
+                "sudo ln -s /etc/nginx/sites-available/xbot /etc/nginx/sites-enabled/\nsudo rm /etc/nginx/sites-enabled/default\nsudo nginx -t && sudo systemctl restart nginx",
+                "sudo apt install -y certbot python3-certbot-nginx\nsudo certbot --nginx -d yourdomain.com"
             ]
         }
     ],
-    vi: [
+    "vi": [
         {
-            id: 'prep',
-            title: '1. Chuẩn bị',
-            desc: 'Lấy Bot Token & API Keys',
-            steps: [
-                { comment: "# Mở Telegram, tìm @BotFather và gửi lệnh tạo bot", cmd: "/newbot" },
-                { comment: "# Lấy HTTP API Token và Telegram User ID (qua @userinfobot)", cmd: "TELEGRAM_TOKEN=...\nBOT_OWNER_ID=..." },
-                { comment: "# Lấy OKX API (Key, Secret, Passphrase) & Google Gemini API", cmd: "Vào OKX Developer Portal & Google AI Studio" }
+            "id": "prep",
+            "commands": [
+                "/newbot",
+                "TELEGRAM_TOKEN=...\nBOT_OWNER_ID=...",
+                "Vào OKX Developer Portal & Google AI Studio"
             ]
         },
         {
-            id: 'setup',
-            title: '2. Tải & Cấu hình',
-            desc: 'Clone Repo & Sửa .env',
-            steps: [
-                { comment: "# Tải mã nguồn & cài đặt thư viện gốc", cmd: "git clone https://github.com/haivcon/xbot.git\ncd xbot && npm install" },
-                { comment: "# Tạo file cấu hình và điền các khóa API", cmd: "cp .env.example .env\nnano .env" },
-                { comment: "# Sinh mã ngẫu nhiên 32 ký tự cho WALLET_ENCRYPT_SECRET", cmd: "node -e \"console.log(require('crypto').randomBytes(16).toString('hex'))\"" },
-                { comment: "# Chạy thử trên máy cá nhân", cmd: "node index.js" }
+            "id": "setup",
+            "commands": [
+                "git clone https://github.com/haivcon/xbot.git\ncd xbot && npm install",
+                "cp .env.example .env\nnano .env",
+                "node -e \"console.log(require('crypto').randomBytes(16).toString('hex'))\"",
+                "node index.js"
             ]
         },
         {
-            id: 'vps',
-            title: '3. Máy chủ VPS',
-            desc: 'Chạy nền 24/7 trên Ubuntu',
-            steps: [
-                { comment: "# Kết nối SSH, Cập nhật OS & Cài đặt Node.js 18", cmd: "ssh root@IP_VPS_CUA_BAN\nsudo apt update && sudo apt upgrade -y\ncurl -fsSL https://deb.nodesource.com/setup_18.x | sudo -E bash -\nsudo apt install -y nodejs git build-essential" },
-                { comment: "# Cài đặt PM2 & Clone mã nguồn lên VPS", cmd: "sudo npm install -g pm2\ncd ~\ngit clone https://github.com/haivcon/xbot.git\ncd xbot && npm install" },
-                { comment: "# Copy biến môi trường và Build Dashboard", cmd: "cp .env.example .env\nnano .env\ncd dashboard && npm install && npm run build && cd .." },
-                { comment: "# Khởi chạy Bot 24/7 và Cấu hình tường lửa", cmd: "pm2 start index.js --name xbot\npm2 startup && pm2 save\nsudo ufw allow 22 && sudo ufw allow 80 && sudo ufw allow 443\nsudo ufw enable" }
+            "id": "vps",
+            "commands": [
+                "ssh root@IP_VPS_CUA_BAN\nsudo apt update && sudo apt upgrade -y\ncurl -fsSL https://deb.nodesource.com/setup_18.x | sudo -E bash -\nsudo apt install -y nodejs git build-essential",
+                "sudo npm install -g pm2\ncd ~\ngit clone https://github.com/haivcon/xbot.git\ncd xbot && npm install",
+                "cp .env.example .env\nnano .env\ncd dashboard && npm install && npm run build && cd ..",
+                "pm2 start index.js --name xbot\npm2 startup && pm2 save\nsudo ufw allow 22 && sudo ufw allow 80 && sudo ufw allow 443\nsudo ufw enable"
             ]
         },
         {
-            id: 'domain',
-            title: '4. Tên miền & SSL',
-            desc: 'Bọc bảo mật HTTPS',
-            steps: [
-                { comment: "# Cài đặt Nginx & Mở file cấu hình proxy_pass", cmd: "sudo apt install -y nginx\nsudo nano /etc/nginx/sites-available/xbot" },
-                { comment: "# Kích hoạt Nginx và khởi động lại", cmd: "sudo ln -s /etc/nginx/sites-available/xbot /etc/nginx/sites-enabled/\nsudo rm /etc/nginx/sites-enabled/default\nsudo nginx -t && sudo systemctl restart nginx" },
-                { comment: "# Cài đặt chứng chỉ SSL tự động (Let's Encrypt)", cmd: "sudo apt install -y certbot python3-certbot-nginx\nsudo certbot --nginx -d tenmiencuaban.com" },
-                { comment: "# Khi có cập nhật mã nguồn mới", cmd: "cd ~/xbot && git pull origin main\nnpm install\ncd dashboard && npm run build\ncd .. && pm2 restart xbot" }
+            "id": "domain",
+            "commands": [
+                "sudo apt install -y nginx\nsudo nano /etc/nginx/sites-available/xbot",
+                "sudo ln -s /etc/nginx/sites-available/xbot /etc/nginx/sites-enabled/\nsudo rm /etc/nginx/sites-enabled/default\nsudo nginx -t && sudo systemctl restart nginx",
+                "sudo apt install -y certbot python3-certbot-nginx\nsudo certbot --nginx -d tenmiencuaban.com",
+                "cd ~/xbot && git pull origin main\nnpm install\ncd dashboard && npm run build\ncd .. && pm2 restart xbot"
             ]
         }
     ]
 };
 
-const INSTALL_GUIDE_HEADER = {
-    en: { title: "Complete Self-Hosting Guide", subtitle: "Zero to 24/7 Production in 4 Simple Stages" },
-    vi: { title: "Hướng Dẫn Tự Triển Khai Từ A-Z", subtitle: "Từ con số 0 đến chạy nền 24/7 trên server chuyên nghiệp" }
-};
-
 const InstallGuideSection = ({ isDark, lang }) => {
+    const { t: tr } = useTranslation();
     const [copiedIndex, setCopiedIndex] = useState(null);
     const [activeTabId, setActiveTabId] = useState('prep');
     
-    // Auto-fallback mapping
-    const locale = (INSTALL_TABS[lang]) ? lang : 'en';
-    const tabs = INSTALL_TABS[locale];
-    const header = INSTALL_GUIDE_HEADER[locale];
-    
+    const guide = tr('dashboard.install', { returnObjects: true });
+    const header = guide;
+    const tabs = (INSTALL_TABS[lang] || INSTALL_TABS.en).map(({ id, commands }) => ({
+        id,
+        title: guide[id + 'Title'],
+        desc: guide[id + 'Desc'],
+        steps: commands.map((cmd, index) => ({ cmd, comment: '# ' + guide[id + 'Step' + index] })),
+    }));
+
     const activeTab = tabs.find(t => t.id === activeTabId) || tabs[0];
 
     const handleCopy = (text, index) => {
@@ -189,7 +173,7 @@ const InstallGuideSection = ({ isDark, lang }) => {
                             }`}
                         >
                             {copiedIndex === 'all' ? <Check size={14} className={isDark ? "text-emerald-400" : "text-emerald-600"} /> : <Copy size={14} />}
-                            {copiedIndex === 'all' ? (lang === 'vi' ? 'Đã chép!' : 'Copied!') : (lang === 'vi' ? 'Chép toàn bộ' : 'Copy All')}
+                            {copiedIndex === 'all' ? tr('shared.copied') : tr('dashboard.ui.copyAll')}
                         </button>
                     </div>
                     
@@ -217,7 +201,7 @@ const InstallGuideSection = ({ isDark, lang }) => {
                                     className={`absolute right-0 top-1/2 -translate-y-1/2 opacity-0 group-hover/cmd:opacity-100 transition-opacity p-2 rounded-lg ${
                                         isDark ? 'bg-white/10 hover:bg-white/20 text-white' : 'bg-surface-100 hover:bg-surface-200 text-surface-700'
                                     }`}
-                                    title="Copy script"
+                                    title={tr('dashboard.ui.copyScript')}
                                 >
                                     {copiedIndex === `${activeTab.id}-${idx}` ? <Check size={16} className={isDark ? "text-emerald-400" : "text-emerald-600"} /> : <Copy size={16} />}
                                 </button>
@@ -239,7 +223,7 @@ const InstallGuideSection = ({ isDark, lang }) => {
                     <svg height="20" width="20" viewBox="0 0 16 16" fill="currentColor">
                         <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"></path>
                     </svg>
-                    GitHub Open Source
+                    {tr('dashboard.ui.gitHubOpenSource')}
                 </a>
             </div>
         </section>
@@ -273,6 +257,7 @@ const AnimatedBadge = ({ values }) => {
 
 /* ── Interactive Ecosystem Hub ── */
 const InteractiveEcosystem = ({ features, pages, onLogin, isDark, t }) => {
+    const { t: tr } = useTranslation();
     const [activeIndex, setActiveIndex] = useState(0);
     const [progress, setProgress] = useState(0);
 
@@ -306,7 +291,7 @@ const InteractiveEcosystem = ({ features, pages, onLogin, isDark, t }) => {
         <section className="relative z-10 max-w-7xl mx-auto px-6 md:px-10 py-24">
             <div className={`text-center mb-16 transition-all duration-1000`}>
                 <h2 className="text-sm font-bold text-brand-400 uppercase tracking-[0.2em] mb-3">{t('dashboard.landing.featuresTitle') || 'Capabilities'}</h2>
-                <p className={`text-2xl md:text-4xl font-extrabold ${isDark ? 'text-white' : 'text-surface-900'}`}>Tất cả nền tảng tại một tâm điểm</p>
+                <p className={`text-2xl md:text-4xl font-extrabold ${isDark ? 'text-white' : 'text-surface-900'}`}>{tr('dashboard.ui.allPlatformsInOnePlace')}</p>
             </div>
 
             <div className={`grid grid-cols-1 lg:grid-cols-12 gap-8 p-4 md:p-6 lg:p-8 rounded-3xl border overflow-hidden shadow-2xl transition-all duration-500 ${
@@ -357,7 +342,7 @@ const InteractiveEcosystem = ({ features, pages, onLogin, isDark, t }) => {
                         <div className="flex items-center gap-3 mb-6 px-1">
                             {isOwnerContext ? <Shield size={20} className="text-brand-400" /> : <Bot size={20} className="text-cyan-400" />}
                             <h4 className="text-[13px] font-black uppercase tracking-[0.15em]">{isOwnerContext ? t('dashboard.landing.ownerSection') || 'Owner Dashboard' : t('dashboard.landing.userSection') || 'User Platform'}</h4>
-                            <span className={`ml-auto text-[11px] font-bold px-2.5 py-1 rounded-md tracking-wider ${isDark ? 'bg-white/10 text-white/60' : 'bg-black/5 text-surface-600'}`}>{displayPages.length} MODULES</span>
+                            <span className={`ml-auto text-[11px] font-bold px-2.5 py-1 rounded-md tracking-wider ${isDark ? 'bg-white/10 text-white/60' : 'bg-black/5 text-surface-600'}`}>{displayPages.length} {tr('dashboard.ui.modules')}</span>
                         </div>
                         
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-[400px] overflow-y-auto pr-2 rounded-xl custom-scrollbar" style={{ maskImage: 'linear-gradient(to bottom, black 90%, transparent 100%)' }}>
@@ -445,10 +430,10 @@ export default function LandingPage({ onLogin }) {
     ];
 
     const highlights = [
-        { icon: TrendingUp, label: 'DEX Trading', values: ['On-chain', 'Off-chain', 'Cross-chain'] },
-        { icon: Bot, label: 'AI Chat', values: ['GPT-4o', 'Gemini 3.1', 'Claude 3.5', 'Groq'] },
-        { icon: MessageSquare, label: 'Groups', values: ['Multi', 'Global', 'Communities'] },
-        { icon: Terminal, label: 'Commands', values: ['100+', 'Advanced', 'Natural'] },
+        { icon: TrendingUp, label: t('dashboard.ui.dex'), values: [t('dashboard.ui.chainOn'), t('dashboard.ui.chainOff'), t('dashboard.ui.chainCross')] },
+        { icon: Bot, label: t('dashboard.tour.chatTitle'), values: ['GPT-4o', 'Gemini 3.1', 'Claude 3.5', 'Groq'] },
+        { icon: MessageSquare, label: t('dashboard.ui.groups'), values: [t('dashboard.ui.multi'), t('dashboard.ui.global'), t('dashboard.ui.communities')] },
+        { icon: Terminal, label: t('dashboard.ui.commands'), values: ['100+', t('dashboard.ui.advanced'), t('dashboard.ui.natural')] },
     ];
 
     const pages = [
@@ -521,7 +506,7 @@ export default function LandingPage({ onLogin }) {
                         </div>
                         <div>
                             <span className={`text-lg font-bold tracking-tight ${isDark ? 'text-white' : 'text-surface-900'}`}>{config.appName}</span>
-                            <span className={`hidden sm:inline text-xs ml-2 font-medium ${isDark ? 'text-surface-200/30' : 'text-surface-700/40'}`}>{config.appTagline}</span>
+                            <span className={`hidden sm:inline text-xs ml-2 font-medium ${isDark ? 'text-surface-200/30' : 'text-surface-700/40'}`}>{config.appTagline || t('dashboard.sidebar.home')}</span>
                         </div>
                     </div>
 
@@ -577,7 +562,7 @@ export default function LandingPage({ onLogin }) {
                             <span className={isDark ? 'text-white' : 'text-surface-900'}>{config.appName}</span>
                             <br />
                             <span className="bg-gradient-to-r from-brand-400 via-cyan-400 to-purple-400 bg-clip-text text-transparent">
-                                {config.appTagline}
+                                {config.appTagline || t('dashboard.sidebar.home')}
                             </span>
                         </h1>
 
@@ -675,10 +660,10 @@ export default function LandingPage({ onLogin }) {
                                 ) : liveStats?.status === 'ok' ? (
                                     <>
                                         <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                                        <span className={`text-[10px] font-bold uppercase tracking-wider ${isDark ? 'text-emerald-400/60' : 'text-emerald-600/60'}`}>Live</span>
+                                        <span className={`text-[10px] font-bold uppercase tracking-wider ${isDark ? 'text-emerald-400/60' : 'text-emerald-600/60'}`}>{t('dashboard.ui.liveStatus')}</span>
                                     </>
                                 ) : (
-                                    <span className={`text-[10px] font-bold uppercase tracking-wider ${isDark ? 'text-surface-200/30' : 'text-surface-700/30'}`}>offline</span>
+                                    <span className={`text-[10px] font-bold uppercase tracking-wider ${isDark ? 'text-surface-200/30' : 'text-surface-700/30'}`}>{t('dashboard.ui.offline')}</span>
                                 )}
                             </div>
                         </div>
@@ -725,7 +710,7 @@ export default function LandingPage({ onLogin }) {
             <InteractiveEcosystem features={features} pages={pages} onLogin={onLogin} isDark={isDark} t={t} />
 
             {/* ── System Installation Guide ── */}
-            <InstallGuideSection isDark={isDark} lang={i18n.language || 'en'} />
+            <InstallGuideSection isDark={isDark} lang={i18n.resolvedLanguage || 'en'} />
 
             {/* ── Footer ── */}
             <footer className={`relative z-10 border-t ${isDark ? 'border-white/[0.06]' : 'border-black/[0.06]'}`}>
@@ -737,38 +722,12 @@ export default function LandingPage({ onLogin }) {
                             <img src={assetUrl('xbot-logo.png')} alt="XBot" className="w-9 h-9 rounded-xl object-cover shadow-lg shadow-brand-500/10 ring-1 ring-white/5" />
                             <div>
                                 <p className={`text-sm font-bold ${isDark ? 'text-white' : 'text-surface-900'}`}>{config.appName}</p>
-                                <p className={`text-[11px] ${isDark ? 'text-surface-200/30' : 'text-surface-700/30'}`}>{config.appTagline}</p>
+                                <p className={`text-[11px] ${isDark ? 'text-surface-200/30' : 'text-surface-700/30'}`}>{config.appTagline || t('dashboard.sidebar.home')}</p>
                             </div>
                         </div>
 
                         {/* Social Links */}
                         <div className="flex items-center gap-2 flex-wrap justify-center">
-                            {/* Telegram Dev */}
-                            <a href={`https://t.me/${config.devTelegram?.replace('@', '')}`} target="_blank" rel="noopener noreferrer"
-                               className={`group flex items-center gap-2 px-3 py-2 rounded-lg border transition-all duration-300 no-underline ${
-                                   isDark ? 'bg-white/[0.03] border-white/[0.06] hover:bg-[#2AABEE]/10 hover:border-[#2AABEE]/20' : 'bg-black/[0.02] border-black/[0.06] hover:bg-[#2AABEE]/10 hover:border-[#2AABEE]/20'
-                               }`}
-                               title={`Dev: ${config.devTelegram}`}
-                            >
-                                <svg className="w-4 h-4 text-surface-200/40 group-hover:text-[#2AABEE] transition-colors" viewBox="0 0 24 24" fill="currentColor">
-                                    <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/>
-                                </svg>
-                                <span className={`text-[11px] group-hover:text-[#2AABEE] transition-colors font-medium ${isDark ? 'text-surface-200/40' : 'text-surface-700/40'}`}>{config.devTelegram}</span>
-                            </a>
-
-                            {/* X Dev */}
-                            <a href={`https://x.com/${config.devTwitter?.replace('@', '')}`} target="_blank" rel="noopener noreferrer"
-                               className={`group flex items-center gap-2 px-3 py-2 rounded-lg border transition-all duration-300 no-underline ${
-                                   isDark ? 'bg-white/[0.03] border-white/[0.06] hover:bg-white/[0.08] hover:border-white/[0.12]' : 'bg-black/[0.02] border-black/[0.06] hover:bg-black/[0.06] hover:border-black/[0.12]'
-                               }`}
-                               title={`Dev: ${config.devTwitter}`}
-                            >
-                                <svg className={`w-3.5 h-3.5 transition-colors ${isDark ? 'text-surface-200/40 group-hover:text-white' : 'text-surface-700/40 group-hover:text-surface-900'}`} viewBox="0 0 24 24" fill="currentColor">
-                                    <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
-                                </svg>
-                                <span className={`text-[11px] transition-colors font-medium ${isDark ? 'text-surface-200/40 group-hover:text-white' : 'text-surface-700/40 group-hover:text-surface-900'}`}>{config.devTwitter}</span>
-                            </a>
-
                             {/* Telegram Bot */}
                             <a href={`https://t.me/${config.botTelegram?.replace('@', '')}`} target="_blank" rel="noopener noreferrer"
                                className={`group flex items-center gap-2 px-3 py-2 rounded-lg border transition-all duration-300 no-underline ${
@@ -805,7 +764,7 @@ export default function LandingPage({ onLogin }) {
                                 <svg className={`w-4 h-4 transition-colors ${isDark ? 'text-surface-200/40 group-hover:text-white' : 'text-surface-700/40 group-hover:text-surface-900'}`} viewBox="0 0 24 24" fill="currentColor">
                                     <path d="M12 0C5.374 0 0 5.373 0 12c0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z"/>
                                 </svg>
-                                <span className={`text-[11px] transition-colors font-medium ${isDark ? 'text-surface-200/40 group-hover:text-white' : 'text-surface-700/40 group-hover:text-surface-900'}`}>Source Code</span>
+                                <span className={`text-[11px] transition-colors font-medium ${isDark ? 'text-surface-200/40 group-hover:text-white' : 'text-surface-700/40 group-hover:text-surface-900'}`}>{t('dashboard.ui.sourceCode')}</span>
                             </a>
                         </div>
                     </div>
@@ -816,17 +775,17 @@ export default function LandingPage({ onLogin }) {
                     {/* Bottom row — Credits & Version */}
                     <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
                         <div className={`flex items-center gap-2 text-[11px] ${isDark ? 'text-surface-200/25' : 'text-surface-700/30'}`}>
-                            <span>Dev:</span>
+                            <span>{t('dashboard.ui.dev')}</span>
                             <span className={`font-bold tracking-wider ${isDark ? 'text-surface-200/40' : 'text-surface-700/50'}`}>{config.devName}</span>
                             <span className={isDark ? 'text-surface-200/10' : 'text-surface-700/15'}>•</span>
-                            <span>{config.footerText}</span>
+                            <span>{config.footerText || t('dashboard.ui.poweredBy')}</span>
                         </div>
                         <div className={`flex items-center gap-2 text-[10px] font-mono ${isDark ? 'text-surface-200/20' : 'text-surface-700/25'}`}>
                             <span>v{config.appVersion}</span>
                             {config.buildTime && (
                                 <>
                                     <span className={isDark ? 'text-surface-200/10' : 'text-surface-700/15'}>•</span>
-                                    <span>build {new Date(config.buildTime).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}</span>
+                                    <span>{t('dashboard.ui.build')} {new Date(config.buildTime).toLocaleDateString(i18n.resolvedLanguage, { day: '2-digit', month: 'short', year: 'numeric' })}</span>
                                 </>
                             )}
                         </div>

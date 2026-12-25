@@ -1,3 +1,4 @@
+import dashboardI18n from '@/i18n';
 import { useState, useEffect, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import api from '@/api/client';
@@ -17,9 +18,9 @@ const EXPLORERS = {
 };
 
 const TYPE_CONFIG = {
-    transfer_out: { icon: ArrowUpRight, color: 'text-red-400', bg: 'bg-red-500/10', label: 'Sent' },
-    transfer_in: { icon: ArrowDownLeft, color: 'text-emerald-400', bg: 'bg-emerald-500/10', label: 'Received' },
-    swap: { icon: ArrowRightLeft, color: 'text-brand-400', bg: 'bg-brand-500/10', label: 'Swap' },
+    transfer_out: { icon: ArrowUpRight, color: 'text-red-400', bg: 'bg-red-500/10', labelKey: 'dashboard.history.sent' },
+    transfer_in: { icon: ArrowDownLeft, color: 'text-emerald-400', bg: 'bg-emerald-500/10', labelKey: 'dashboard.history.received' },
+    swap: { icon: ArrowRightLeft, color: 'text-brand-400', bg: 'bg-brand-500/10', labelKey: 'dashboard.ui.swap' },
 };
 
 function shortAddr(addr) {
@@ -29,12 +30,13 @@ function shortAddr(addr) {
 function formatDate(ts) {
     if (!ts) return '—';
     const d = new Date(ts * 1000);
-    return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: '2-digit' }) +
-        ' ' + d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+    return d.toLocaleDateString(dashboardI18n.resolvedLanguage, { day: '2-digit', month: 'short', year: '2-digit' }) +
+        ' ' + d.toLocaleTimeString(dashboardI18n.resolvedLanguage, { hour: '2-digit', minute: '2-digit' });
 }
 
 /* ── Transaction Row ── */
 function TxRow({ tx }) {
+    const { t: tr } = useTranslation();
     const cfg = TYPE_CONFIG[tx.type] || TYPE_CONFIG.swap;
     const Icon = cfg.icon;
     const explorer = EXPLORERS[tx.chainIndex] || EXPLORERS['196'];
@@ -53,8 +55,8 @@ function TxRow({ tx }) {
     const fmtAmount = (val) => {
         const n = Number(val || 0);
         if (n === 0) return '0';
-        if (Number.isInteger(n)) return n.toLocaleString();
-        return n % 1 === 0 ? n.toLocaleString() : n.toFixed(4).replace(/0+$/, '').replace(/\.$/, '');
+        if (Number.isInteger(n)) return n.toLocaleString(dashboardI18n.resolvedLanguage);
+        return n % 1 === 0 ? n.toLocaleString(dashboardI18n.resolvedLanguage) : n.toFixed(4).replace(/0+$/, '').replace(/\.$/, '');
     };
 
     // For transfers, toToken is actually the destination wallet address
@@ -72,10 +74,10 @@ function TxRow({ tx }) {
             {/* Details */}
             <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2">
-                    <span className={`text-xs font-semibold ${cfg.color}`}>{cfg.label}</span>
+                    <span className={`text-xs font-semibold ${cfg.color}`}>{tr(cfg.labelKey)}</span>
                     <span className="text-[9px] text-surface-200/25 px-1.5 py-0.5 rounded bg-white/[0.03]">{chainName}</span>
                     {tx.gasUsed && (
-                        <span className="text-[9px] text-surface-200/20" title="Gas used">⛽ {Number(tx.gasUsed).toLocaleString()}</span>
+                        <span className="text-[9px] text-surface-200/20" title={tr('dashboard.ui.gasUsed')}>⛽ {Number(tx.gasUsed).toLocaleString(dashboardI18n.resolvedLanguage)}</span>
                     )}
                 </div>
                 <div className="flex items-center gap-1.5 mt-0.5">
@@ -124,7 +126,7 @@ function TxRow({ tx }) {
                     target="_blank"
                     rel="noopener"
                     className="p-1.5 rounded-lg text-surface-200/15 hover:text-brand-400 hover:bg-brand-500/10 transition-all opacity-0 group-hover:opacity-100"
-                    title="View on explorer"
+                    title={tr('dashboard.ui.viewOnExplorer')}
                 >
                     <ExternalLink size={12} />
                 </a>

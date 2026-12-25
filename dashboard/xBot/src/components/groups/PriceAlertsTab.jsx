@@ -1,3 +1,4 @@
+import dashboardI18n from '@/i18n';
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { TrendingUp, Plus, Tag, Timer, Image as ImageIcon, Play, Trash2, Save, X, Loader2 } from 'lucide-react';
@@ -190,7 +191,7 @@ export default function PriceAlertsTab({ group }) {
                 {lastSynced && (
                     <span className="flex items-center gap-1 text-[10px] text-emerald-400/70 whitespace-nowrap">
                         <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                        ⚡ {new Date(lastSynced).toLocaleTimeString()}
+                        ⚡ {new Date(lastSynced).toLocaleTimeString(dashboardI18n.resolvedLanguage)}
                     </span>
                 )}
             </div>

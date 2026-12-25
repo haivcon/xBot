@@ -1,3 +1,4 @@
+import dashboardI18n from '@/i18n';
 import useExecution from '@/hooks/useExecution';
 import { useState, useEffect, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -18,7 +19,7 @@ const POPULAR_PAIRS = [
 function formatPrice(p) {
     const n = Number(p || 0);
     if (n === 0) return '—';
-    return n < 1 ? n.toFixed(6) : n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    return n < 1 ? n.toFixed(6) : n.toLocaleString(dashboardI18n.resolvedLanguage, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 
 function formatPct(pct) {
@@ -30,18 +31,19 @@ function formatPct(pct) {
 
 /* ── Setup Required Prompt ── */
 function SetupRequired({ onSetup }) {
+    const { t: tr } = useTranslation();
     return (
         <div className="glass-card p-12 text-center animate-fadeIn">
             <Key size={48} className="mx-auto text-amber-400/40 mb-4" />
-            <h2 className="text-lg font-bold text-surface-100 mb-2">Connect Your OKX Account</h2>
+            <h2 className="text-lg font-bold text-surface-100 mb-2">{tr('dashboard.ui.connectYourOKXAccount')}</h2>
             <p className="text-sm text-surface-200/40 mb-6 max-w-md mx-auto">
-                Set up your OKX API keys to trade spot pairs, view your account balance, manage orders, and run trading bots — all from this dashboard.
+                {tr('dashboard.ui.okxSetupDescription')}
             </p>
             <button onClick={onSetup} className="btn-primary text-sm">
-                <Key size={14} className="inline mr-1.5" /> Setup API Keys
+                <Key size={14} className="inline mr-1.5" /> {tr('dashboard.ui.setupAPIKeys')}
             </button>
             <p className="text-[9px] text-surface-200/20 mt-3">
-                Start with Demo mode for simulated trading, or connect Live for real trades.
+                {tr('dashboard.ui.okxModeHint')}
             </p>
         </div>
     );
@@ -49,6 +51,7 @@ function SetupRequired({ onSetup }) {
 
 /* ── Account Balance Card ── */
 function BalanceCard({ creds }) {
+    const { t: tr } = useTranslation();
     const [balance, setBalance] = useState(null);
     const [loading, setLoading] = useState(true);
 
@@ -70,8 +73,8 @@ function BalanceCard({ creds }) {
         <div className="glass-card p-4">
             <div className="flex items-center gap-2 mb-3">
                 <DollarSign size={14} className="text-emerald-400" />
-                <h3 className="text-xs font-semibold text-surface-100">Account Balance</h3>
-                {creds?.demo && <span className="px-1.5 py-0.5 rounded text-[8px] bg-emerald-500/15 text-emerald-400">DEMO</span>}
+                <h3 className="text-xs font-semibold text-surface-100">{tr('dashboard.ui.accountBalance')}</h3>
+                {creds?.demo && <span className="px-1.5 py-0.5 rounded text-[8px] bg-emerald-500/15 text-emerald-400">{tr('dashboard.ui.demo')}</span>}
             </div>
             {loading ? (
                 <Loader2 size={16} className="animate-spin text-surface-200/30 mx-auto" />
@@ -89,7 +92,7 @@ function BalanceCard({ creds }) {
                             </div>
                         ))}
                         {details.filter(d => Number(d.eq) > 0).length === 0 && (
-                            <p className="text-xs text-surface-200/25 text-center py-2">No balances</p>
+                            <p className="text-xs text-surface-200/25 text-center py-2">{tr('dashboard.ui.noBalances')}</p>
                         )}
                     </div>
                 </>
@@ -100,6 +103,7 @@ function BalanceCard({ creds }) {
 
 /* ── Ticker List ── */
 function TickerList({ onSelect, selected }) {
+    const { t: tr } = useTranslation();
     const [tickers, setTickers] = useState([]);
     const [loading, setLoading] = useState(true);
 
@@ -123,7 +127,7 @@ function TickerList({ onSelect, selected }) {
         <div className="glass-card overflow-hidden">
             <div className="p-3 border-b border-white/5 flex items-center gap-2">
                 <TrendingUp size={14} className="text-brand-400" />
-                <h3 className="text-xs font-semibold text-surface-100">Market</h3>
+                <h3 className="text-xs font-semibold text-surface-100">{tr('dashboard.ui.market')}</h3>
             </div>
             {loading ? (
                 <div className="p-6 flex justify-center"><Loader2 size={16} className="animate-spin text-surface-200/30" /></div>
@@ -137,7 +141,7 @@ function TickerList({ onSelect, selected }) {
                                 className={`w-full px-3 py-2.5 flex items-center gap-3 text-left hover:bg-white/[0.02] transition-colors ${isSelected ? 'bg-brand-500/5 border-l-2 border-brand-500' : ''}`}>
                                 <div className="flex-1 min-w-0">
                                     <p className="text-xs font-semibold text-surface-100">{t.instId}</p>
-                                    <p className="text-[10px] text-surface-200/25">Vol: {Number(t.volCcy24h || 0).toLocaleString('en-US', { maximumFractionDigits: 0 })}</p>
+                                    <p className="text-[10px] text-surface-200/25">{tr('dashboard.ui.volume')}: {Number(t.volCcy24h || 0).toLocaleString(dashboardI18n.resolvedLanguage, { maximumFractionDigits: 0 })}</p>
                                 </div>
                                 <div className="text-right">
                                     <p className="text-xs text-surface-100">{formatPrice(t.last)}</p>
@@ -154,6 +158,7 @@ function TickerList({ onSelect, selected }) {
 
 /* ── Order Form ── */
 function OrderForm({ execution, instId, hasKeys }) {
+    const { t: tr } = useTranslation();
     const [side, setSide] = useState('buy');
     const [ordType, setOrdType] = useState('market');
     const [sz, setSz] = useState('');
@@ -172,10 +177,10 @@ function OrderForm({ execution, instId, hasKeys }) {
             if (ordType === 'limit' && px) params.px = px;
             const data = await api.placeOkxOrder(params);
             setResult(data);
-            useToastStore.getState().success(`✓ Order ${side} ${instId} placed`);
+            useToastStore.getState().success(`${tr('dashboard.ui.orderPlaced')} ${side === 'buy' ? tr('dashboard.ui.buy') : tr('dashboard.ui.sell')} ${instId}`);
         } catch (err) {
             setError(err.msg || err.message);
-            useToastStore.getState().error(err.msg || err.message || 'Order failed');
+            useToastStore.getState().error(err.msg || err.message || tr('dashboard.common.failed'));
         }
         setLoading(false);
     };
@@ -186,18 +191,18 @@ function OrderForm({ execution, instId, hasKeys }) {
         <div className="glass-card p-4">
             <div className="flex items-center gap-2 mb-3">
                 <ShoppingCart size={14} className="text-brand-400" />
-                <h3 className="text-xs font-semibold text-surface-100">Place Order</h3>
+                <h3 className="text-xs font-semibold text-surface-100">{tr('dashboard.ui.placeOrder')}</h3>
                 <span className="text-[9px] text-surface-200/25 ml-auto">{instId}</span>
             </div>
 
             <div className="grid grid-cols-2 gap-2 mb-3">
                 <button onClick={() => setSide('buy')}
                     className={`py-2 rounded-lg text-xs font-semibold transition-colors ${side === 'buy' ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/20' : 'bg-surface-800/40 text-surface-200/40 border border-white/5'}`}>
-                    Buy
+                    {tr('dashboard.ui.buy')}
                 </button>
                 <button onClick={() => setSide('sell')}
                     className={`py-2 rounded-lg text-xs font-semibold transition-colors ${side === 'sell' ? 'bg-red-500/15 text-red-400 border border-red-500/20' : 'bg-surface-800/40 text-surface-200/40 border border-white/5'}`}>
-                    Sell
+                    {tr('dashboard.ui.sell')}
                 </button>
             </div>
 
@@ -212,16 +217,16 @@ function OrderForm({ execution, instId, hasKeys }) {
 
             {ordType === 'limit' && (
                 <div className="mb-3">
-                    <label className="text-[9px] text-surface-200/30 uppercase mb-1 block">Price</label>
+                    <label className="text-[9px] text-surface-200/30 uppercase mb-1 block">{tr('dashboard.ui.price')}</label>
                     <input type="number" value={px} onChange={e => setPx(e.target.value)}
-                        placeholder="Limit price" className="input-field text-xs py-2 w-full" />
+                        placeholder={tr('dashboard.ui.limitPrice')} className="input-field text-xs py-2 w-full" />
                 </div>
             )}
 
             <div className="mb-3">
-                <label className="text-[9px] text-surface-200/30 uppercase mb-1 block">Amount (USDT)</label>
+                <label className="text-[9px] text-surface-200/30 uppercase mb-1 block">{tr('dashboard.ui.amountUSDT')}</label>
                 <input type="number" value={sz} onChange={e => setSz(e.target.value)}
-                    placeholder="e.g. 100" className="input-field text-xs py-2 w-full" />
+                    placeholder={tr('dashboard.ui.eG100')} className="input-field text-xs py-2 w-full" />
                 <div className="flex gap-1.5 mt-1.5">
                     {['10', '50', '100', '500'].map(v => (
                         <button key={v} onClick={() => setSz(v)}
@@ -238,13 +243,13 @@ function OrderForm({ execution, instId, hasKeys }) {
                         : 'bg-red-500/20 text-red-400 hover:bg-red-500/30'
                     }`}>
                 {loading ? <Loader2 size={14} className="animate-spin mx-auto" /> :
-                    `${side === 'buy' ? 'Buy' : 'Sell'} ${instId?.split('-')[0] || ''}`}
+                    `${side === 'buy' ? tr('dashboard.ui.buy') : tr('dashboard.ui.sell')} ${instId?.split('-')[0] || ''}`}
             </button>
 
             {error && <p className="text-xs text-red-400 text-center mt-2">{error}</p>}
             {result?.data?.[0]?.ordId && (
                 <p className="text-xs text-emerald-400 text-center mt-2">
-                    ✓ Order placed: {result.data[0].ordId}
+                    {tr('dashboard.ui.orderPlaced')} {result.data[0].ordId}
                 </p>
             )}
         </div>
@@ -253,6 +258,7 @@ function OrderForm({ execution, instId, hasKeys }) {
 
 /* ── Open Orders ── */
 function OpenOrders({ execution, hasKeys }) {
+    const { t: tr } = useTranslation();
     const [orders, setOrders] = useState([]);
     const [loading, setLoading] = useState(true);
 
@@ -273,13 +279,13 @@ function OpenOrders({ execution, hasKeys }) {
         <div className="glass-card overflow-hidden">
             <div className="p-3 border-b border-white/5 flex items-center gap-2">
                 <Clock size={14} className="text-brand-400" />
-                <h3 className="text-xs font-semibold text-surface-100">Open Orders</h3>
+                <h3 className="text-xs font-semibold text-surface-100">{tr('dashboard.ui.openOrders')}</h3>
                 <span className="text-[9px] text-surface-200/20 ml-auto">{orders.length}</span>
             </div>
             {loading ? (
                 <div className="p-6 flex justify-center"><Loader2 size={14} className="animate-spin text-surface-200/30" /></div>
             ) : orders.length === 0 ? (
-                <div className="p-6 text-center text-xs text-surface-200/25">No open orders</div>
+                <div className="p-6 text-center text-xs text-surface-200/25">{tr('dashboard.ui.noOpenOrders')}</div>
             ) : (
                 <div className="divide-y divide-white/5">
                     {orders.map((o, i) => {
@@ -344,18 +350,18 @@ export default function OKXTradingPage() {
                 <div>
                     <h1 className="text-xl font-bold text-surface-100 flex items-center gap-2">
                         <BarChart3 size={22} className="text-brand-400" />
-                        OKX Trading
+                        {t('dashboard.ui.okxTrading')}
                     </h1>
                     <p className="text-xs text-surface-200/40 mt-0.5">
                         {hasKeys
-                            ? `${keyStatus.demo ? 'Demo' : 'Live'} · ${(keyStatus.site || 'global').toUpperCase()}`
-                            : 'Not connected'}
+                            ? `${keyStatus.demo ? t('dashboard.ui.demo') : t('dashboard.ui.live')} · ${(keyStatus.site || 'global').toUpperCase()}`
+                            : t('dashboard.ui.disconnected')}
                     </p>
                 </div>
                 <div className="flex gap-2">
                     {hasKeys && (
                         <button onClick={() => setShowSetup(true)} className="btn-secondary text-xs flex items-center gap-1.5 px-3 py-2">
-                            <Settings size={12} /> Keys
+                            <Settings size={12} /> {t('dashboard.ui.keysLabel')}
                         </button>
                     )}
                 </div>

@@ -1,3 +1,4 @@
+import dashboardI18n from '@/i18n';
 import { useState, useCallback, useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
@@ -376,18 +377,18 @@ export default function TokenLookupPage() {
                                 : 'bg-brand-500 hover:bg-brand-600 text-white shadow-lg shadow-brand-500/25'
                         }`}>
                         {loading ? <Loader2 size={16} className="animate-spin" /> : <Search size={16} />}
-                        Search
+                        {t('dashboard.ui.search')}
                     </button>
                 </div>
                 {/* Auto-detect indicator */}
                 {autoDetecting && (
                     <p className="text-[10px] text-brand-400 mt-2 flex items-center gap-1">
-                        <Loader2 size={10} className="animate-spin" /> Auto-detecting chain...
+                        <Loader2 size={10} className="animate-spin" /> {t('dashboard.ui.autoDetectingChain')}
                     </p>
                 )}
                 {detectedChain && (
                     <p className="text-[10px] text-emerald-400 mt-2 flex items-center gap-1">
-                        <CheckCircle size={10} /> Detected: {detectedChain.icon} {detectedChain.label}
+                        <CheckCircle size={10} /> {t('dashboard.ui.detected')} {detectedChain.icon} {detectedChain.label}
                     </p>
                 )}
             </div>
@@ -396,7 +397,7 @@ export default function TokenLookupPage() {
             {searchResults.length > 0 && !selectedToken && (
                 <div className="glass-card p-4 space-y-1">
                     <p className="text-xs text-surface-200/40 mb-2 font-medium">
-                        Found {searchResults.length} token{searchResults.length !== 1 ? 's' : ''}
+                        {t('dashboard.ui.found')} {searchResults.length} {t('dashboard.ui.token')}{searchResults.length !== 1 ? 's' : ''}
                     </p>
                     {searchResults.slice(0, 20).map((tkn, i) => (
                         <button key={i} onClick={() => selectToken(tkn)}
@@ -481,20 +482,20 @@ export default function TokenLookupPage() {
                                         className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium transition-all ${
                                             isFav ? 'bg-amber-500/15 text-amber-400 border border-amber-500/20' : 'bg-white/[0.03] text-surface-200/50 border border-white/[0.06] hover:bg-amber-500/10 hover:text-amber-400'
                                         }`}>
-                                        <Star size={13} className={isFav ? 'fill-current' : ''} /> {isFav ? 'Saved' : 'Save'}
+                                        <Star size={13} className={isFav ? 'fill-current' : ''} /> {isFav ? t('dashboard.common.saved') : t('dashboard.common.save')}
                                     </button>
                                     <button onClick={() => setShowAlert(!showAlert)}
                                         className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium bg-white/[0.03] text-surface-200/50 border border-white/[0.06] hover:bg-purple-500/10 hover:text-purple-400 transition-all">
-                                        <Bell size={13} /> Alert
+                                        <Bell size={13} /> {t('dashboard.ui.alert')}
                                     </button>
                                     <button onClick={() => navigate(`/trading?to=${address}&chain=${chainId}`)}
                                         className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-gradient-to-r from-brand-500 to-purple-500 text-white hover:shadow-lg hover:shadow-brand-500/25 transition-all">
-                                        <ShoppingCart size={13} /> Buy
+                                        <ShoppingCart size={13} /> {t('dashboard.ui.buy')}
                                     </button>
                                     <a href={`https://www.okx.com/web3/explorer/${chainId === '501' ? 'solana' : 'xlayer'}/address/${address}`}
                                         target="_blank" rel="noopener noreferrer"
                                         className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium bg-white/[0.03] text-surface-200/50 border border-white/[0.06] hover:text-brand-400 transition-all">
-                                        <ExternalLink size={13} /> Explorer
+                                        <ExternalLink size={13} /> {t('dashboard.ui.explorer')}
                                     </a>
                                 </div>
 
@@ -509,11 +510,11 @@ export default function TokenLookupPage() {
                                                     { value: 'below', label: `${t('dashboard.tokenLookup.priceBelow', 'Price below')} ↓` },
                                                 ]} />
                                             <input type="number" value={alertPrice} onChange={e => setAlertPrice(e.target.value)}
-                                                step="any" placeholder="Target price (USD)"
+                                                step="any" placeholder={t('dashboard.ui.targetPriceUSD')}
                                                 className="flex-1 bg-surface-800 border border-white/10 rounded-lg px-3 py-2 text-xs text-surface-100 placeholder-surface-200/30 font-mono" />
                                             <button onClick={handleCreateAlert} disabled={alertSaving || !alertPrice}
                                                 className="px-4 py-2 rounded-lg text-xs font-semibold bg-purple-500 text-white hover:bg-purple-600 disabled:opacity-40 transition-all">
-                                                {alertSaving ? <Loader2 size={12} className="animate-spin" /> : 'Set'}
+                                                {alertSaving ? <Loader2 size={12} className="animate-spin" /> : t('dashboard.ui.set')}
                                             </button>
                                         </div>
                                     </div>
@@ -522,22 +523,22 @@ export default function TokenLookupPage() {
 
                             {/* ═══ Stats Grid ═══ */}
                             <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-                                <StatCard icon={BarChart3} label="Market Cap" value={`$${formatNumber(tokenInfo.marketCap || tokenInfo.totalMarketCap)}`} color="text-blue-400" bg="bg-blue-400/10" />
-                                <StatCard icon={Droplets} label="Liquidity" value={`$${formatNumber(tokenInfo.liquidity || tokenInfo.totalLiquidity)}`} color="text-cyan-400" bg="bg-cyan-400/10" />
-                                <StatCard icon={Activity} label="Volume 24h" value={`$${formatNumber(tokenInfo.volume24H || tokenInfo.volume24h || tokenInfo.totalVolume24h)}`} color="text-amber-400" bg="bg-amber-400/10" />
-                                <StatCard icon={Users} label="Holders" value={holderCount ? Number(holderCount).toLocaleString() : '—'} color="text-purple-400" bg="bg-purple-400/10" />
+                                <StatCard icon={BarChart3} label={t('dashboard.ui.marketCap')} value={`$${formatNumber(tokenInfo.marketCap || tokenInfo.totalMarketCap)}`} color="text-blue-400" bg="bg-blue-400/10" />
+                                <StatCard icon={Droplets} label={t('dashboard.ui.liquidity')} value={`$${formatNumber(tokenInfo.liquidity || tokenInfo.totalLiquidity)}`} color="text-cyan-400" bg="bg-cyan-400/10" />
+                                <StatCard icon={Activity} label={t('dashboard.ui.volume24h')} value={`$${formatNumber(tokenInfo.volume24H || tokenInfo.volume24h || tokenInfo.totalVolume24h)}`} color="text-amber-400" bg="bg-amber-400/10" />
+                                <StatCard icon={Users} label={t('dashboard.ui.holders')} value={holderCount ? Number(holderCount).toLocaleString(dashboardI18n.resolvedLanguage) : '—'} color="text-purple-400" bg="bg-purple-400/10" />
                             </div>
 
                             {/* ═══ Mini Price Chart (Feature 1) ═══ */}
                             {candles && candles.length > 1 && (
                                 <div className="glass-card p-4 space-y-2">
                                     <h3 className="text-sm font-bold text-surface-100 flex items-center gap-2">
-                                        <BarChart3 size={14} className="text-brand-400" /> Price Chart (24h)
+                                        <BarChart3 size={14} className="text-brand-400" /> {t('dashboard.ui.priceChart24h')}
                                     </h3>
                                     <SparklineChart data={candles} height={120} />
                                     <div className="flex justify-between text-[10px] text-surface-200/25">
-                                        <span>24h ago</span>
-                                        <span>Now</span>
+                                        <span>{t('dashboard.ui.dayAgo')}</span>
+                                        <span>{t('dashboard.ui.now')}</span>
                                     </div>
                                 </div>
                             )}
@@ -545,18 +546,18 @@ export default function TokenLookupPage() {
                             {/* ═══ Safety Score ═══ */}
                             <div className="glass-card p-5 space-y-3">
                                 <h3 className="text-sm font-bold text-surface-100 flex items-center gap-2">
-                                    <Shield size={16} className="text-emerald-400" /> Safety Analysis
+                                    <Shield size={16} className="text-emerald-400" /> {t('dashboard.ui.safetyAnalysis')}
                                 </h3>
                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                                    <SafetyItem label="Contract verified" status={tokenInfo.isVerified !== false} />
-                                    <SafetyItem label="Not a honeypot" status={!tokenInfo.isHoneypot} warn={tokenInfo.isHoneypot} />
-                                    <SafetyItem label="Liquidity present" status={Number(tokenInfo.liquidity || tokenInfo.totalLiquidity || 0) > 0} />
-                                    <SafetyItem label="Normal tax rates" status={Number(tokenInfo.buyTax || 0) < 10 && Number(tokenInfo.sellTax || 0) < 10} warn={Number(tokenInfo.buyTax || 0) >= 10 || Number(tokenInfo.sellTax || 0) >= 10} />
+                                    <SafetyItem label={t('dashboard.ui.contractVerified')} status={tokenInfo.isVerified !== false} />
+                                    <SafetyItem label={t('dashboard.ui.notAHoneypot')} status={!tokenInfo.isHoneypot} warn={tokenInfo.isHoneypot} />
+                                    <SafetyItem label={t('dashboard.ui.liquidityPresent')} status={Number(tokenInfo.liquidity || tokenInfo.totalLiquidity || 0) > 0} />
+                                    <SafetyItem label={t('dashboard.ui.normalTaxRates')} status={Number(tokenInfo.buyTax || 0) < 10 && Number(tokenInfo.sellTax || 0) < 10} warn={Number(tokenInfo.buyTax || 0) >= 10 || Number(tokenInfo.sellTax || 0) >= 10} />
                                 </div>
                                 {(tokenInfo.buyTax || tokenInfo.sellTax) && (
                                     <div className="flex gap-4 text-xs text-surface-200/50 mt-2 bg-surface-800/40 rounded-lg px-3 py-2">
-                                        <span>Buy Tax: <strong className="text-surface-200/80">{tokenInfo.buyTax || '0'}%</strong></span>
-                                        <span>Sell Tax: <strong className="text-surface-200/80">{tokenInfo.sellTax || '0'}%</strong></span>
+                                        <span>{t('dashboard.ui.buyTax')} <strong className="text-surface-200/80">{tokenInfo.buyTax || '0'}%</strong></span>
+                                        <span>{t('dashboard.ui.sellTax')} <strong className="text-surface-200/80">{tokenInfo.sellTax || '0'}%</strong></span>
                                     </div>
                                 )}
                             </div>
@@ -566,7 +567,7 @@ export default function TokenLookupPage() {
                                 <div className="glass-card p-5 space-y-3">
                                     <button onClick={() => setShowTrades(!showTrades)} className="w-full flex items-center justify-between">
                                         <h3 className="text-sm font-bold text-surface-100 flex items-center gap-2">
-                                            <ArrowLeftRight size={14} className="text-cyan-400" /> Recent Trades
+                                            <ArrowLeftRight size={14} className="text-cyan-400" /> {t('dashboard.ui.recentTrades')}
                                             <span className="text-[10px] text-surface-200/30 font-normal">({trades.length})</span>
                                         </h3>
                                         {showTrades ? <ChevronUp size={14} className="text-surface-200/40" /> : <ChevronDown size={14} className="text-surface-200/40" />}
@@ -621,8 +622,8 @@ export default function TokenLookupPage() {
                                 <div className="glass-card p-5 space-y-3">
                                     <button onClick={() => setShowHolders(!showHolders)} className="w-full flex items-center justify-between">
                                         <h3 className="text-sm font-bold text-surface-100 flex items-center gap-2">
-                                            <Users size={16} className="text-purple-400" /> Top Holders
-                                            {holderCount && <span className="text-[10px] text-surface-200/30 font-normal">({Number(holderCount).toLocaleString()} total)</span>}
+                                            <Users size={16} className="text-purple-400" /> {t('dashboard.ui.topHolders')}
+                                            {holderCount && <span className="text-[10px] text-surface-200/30 font-normal">({Number(holderCount).toLocaleString(dashboardI18n.resolvedLanguage)} {t('dashboard.ui.total')})</span>}
                                         </h3>
                                         {showHolders ? <ChevronUp size={14} className="text-surface-200/40" /> : <ChevronDown size={14} className="text-surface-200/40" />}
                                     </button>
@@ -653,7 +654,7 @@ export default function TokenLookupPage() {
                                                                                 <ExternalLink size={9} />
                                                                             </a>
                                                                             {isWhale && (
-                                                                                <span className="text-[8px] px-1 py-0.5 rounded bg-purple-500/15 text-purple-400 font-bold">🐋 WHALE</span>
+                                                                                <span className="text-[8px] px-1 py-0.5 rounded bg-purple-500/15 text-purple-400 font-bold">{t('dashboard.ui.whale')}</span>
                                                                             )}
                                                                         </div>
                                                                     </div>
@@ -686,7 +687,7 @@ export default function TokenLookupPage() {
                     ) : (
                         <div className="glass-card p-6 text-center">
                             <XCircle size={32} className="text-red-400/50 mx-auto mb-2" />
-                            <p className="text-sm text-surface-200/50">Token information not available</p>
+                            <p className="text-sm text-surface-200/50">{t('dashboard.ui.tokenInformationNotAvailable')}</p>
                         </div>
                     )}
                 </div>
@@ -717,7 +718,7 @@ export default function TokenLookupPage() {
                     {favorites.length > 0 && (
                         <div className="glass-card p-4 space-y-3">
                             <h3 className="text-xs font-bold text-surface-200/50 uppercase tracking-widest flex items-center gap-1.5">
-                                <Star size={12} className="text-amber-400" /> Favorites
+                                <Star size={12} className="text-amber-400" /> {t('dashboard.ui.favorites')}
                             </h3>
                             <div className="flex flex-wrap gap-2">
                                 {favorites.map((f, i) => (
