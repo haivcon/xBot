@@ -1053,7 +1053,6 @@ export default function ChatPage() {
     };
 
     const [isDragging, setIsDragging] = useState(false);
-    const compareMode = false;
     const [loadingConv, setLoadingConv] = useState(false);
     const [inputShake, setInputShake] = useState(false);
     const [shareModal, setShareModal] = useState(null); // { url, title, loading }
@@ -1383,41 +1382,6 @@ export default function ChatPage() {
         setImagePreview(null);
         // U7: estimate sent tokens (~4 chars per token)
         setSessionTokens(prev => ({ ...prev, sent: prev.sent + Math.ceil(msg.length / 4) }));
-
-        // ── Compare Mode: side-by-side model comparison ──
-        if (compareMode) {
-            try {
-                // Add placeholder
-                setMessages(prev => [...prev, { role: 'compare', content: null, ts: Date.now() }]);
-                const models = availableModels?.length >= 2 ? availableModels : modelOptions.map(m => m.id);
-                const modelA = selectedModel || models[0];
-                const modelB = models.find(m => m !== modelA) || models[1] || models[0];
-                const result = await api.compareChat(msg, modelA, modelB);
-                setMessages(prev => {
-                    const copy = [...prev];
-                    const lastIdx = copy.length - 1;
-                    if (copy[lastIdx]?.role === 'compare') {
-                        copy[lastIdx] = { role: 'compare', content: result, ts: Date.now() };
-                    }
-                    return copy;
-                });
-                hapticNotification('success');
-            } catch (err) {
-                hapticNotification('error');
-                setMessages(prev => {
-                    const copy = [...prev];
-                    const lastIdx = copy.length - 1;
-                    if (copy[lastIdx]?.role === 'compare') {
-                        copy[lastIdx] = { role: 'assistant', content: `❌ Compare failed: ${err.message}`, ts: Date.now() };
-                    }
-                    return copy;
-                });
-            } finally {
-                setLoading(false);
-                inputRef.current?.focus();
-            }
-            return;
-        }
 
         try {
             let fullText = '';
@@ -2668,9 +2632,6 @@ export default function ChatPage() {
                                 <span className="truncate max-w-[50px]">{selectedPersona === 'custom' ? t('dashboard.chatPage.custom', 'Custom') : (PERSONA_OPTIONS.find(p => p.value === selectedPersona)?.label || 'Default')}</span>
                             </button>
 
-                            {/* Compare mode indicator */}
-                            {compareMode && <span className={`inline-flex items-center gap-1 rounded-full bg-purple-500/10 border border-purple-500/20 text-purple-400 whitespace-nowrap flex-shrink-0
-                                ${isMobile ? 'px-3 py-2 text-xs' : 'px-2 py-1 text-[10px]'}`}>{t('dashboard.chatPage.compareIndicator', '⚔️ Compare')}</span>}
                         </div>
                         {/* U7: Session token counter */}
                         {(sessionTokens.sent > 0 || sessionTokens.received > 0) && (

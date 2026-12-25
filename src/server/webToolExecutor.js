@@ -14,29 +14,11 @@ const { _buildSparkline, _calculateRSI, _calculateMA, _extractCandelCloses } = r
 // ═══════════════════════════════════════════════════════════
 //  Shared helpers
 // ═══════════════════════════════════════════════════════════
-const KNOWN_TOKENS = {
-    'BTC':    { chainIndex: '1',   address: '0x2260fac5e5542a773aa44fbcfedf7c193bc2c599', fullName: 'Bitcoin' },
-    'ETH':    { chainIndex: '1',   address: '0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee', fullName: 'Ethereum' },
-    'USDT':   { chainIndex: '1',   address: '0xdac17f958d2ee523a2206206994597c13d831ec7', fullName: 'Tether' },
-    'BNB':    { chainIndex: '56',  address: '0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee', fullName: 'BNB' },
-    'SOL':    { chainIndex: '501', address: '11111111111111111111111111111111',            fullName: 'Solana' },
-    'OKB':    { chainIndex: '196', address: '0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee', fullName: 'OKB' },
-    'BANMAO': { chainIndex: '196', address: '0x9bA84834c10d07372e33D4C105F08C984b03a5e0', fullName: '$BANMAO' },
-};
+const onchainos = require('../services/onchainos');
+const { resolveToken } = require('../services/tokenLookup');
 const CHAIN_NAMES = { '1': 'Ethereum', '56': 'BSC', '196': 'X Layer', '137': 'Polygon', '501': 'Solana', '42161': 'Arbitrum', '8453': 'Base', '43114': 'Avalanche' };
-const KNOWN_CHAIN = { 'BTC': '1', 'ETH': '1', 'USDT': '1', 'BNB': '56', 'SOL': '501', 'OKB': '196' };
-
-async function resolveToken(onchainos, symbolStr, explicitChain) {
-    const upper = symbolStr.toUpperCase();
-    const known = KNOWN_TOKENS[upper];
-    if (known) return { symbol: upper, chainIndex: known.chainIndex, address: known.address, fullName: known.fullName };
-    const sr = await onchainos.getTokenSearch(explicitChain || '196,1,56,501', symbolStr).catch(() => []);
-    if (sr && sr.length > 0) return { symbol: sr[0].tokenSymbol, chainIndex: sr[0].chainIndex, address: sr[0].tokenContractAddress, fullName: sr[0].tokenFullName || upper };
-    return null;
-}
-
 function fmtPrice(p) { return p < 0.0001 ? p.toFixed(10) : p < 0.01 ? p.toFixed(8) : p < 1 ? p.toFixed(4) : p.toFixed(2); }
-function fmtCap(v) { return v > 1e9 ? (v / 1e9).toFixed(2) + 'B' : v > 1e6 ? (v / 1e6).toFixed(2) + 'M' : '$' + v.toFixed(0); }
+function fmtCap(v) { return v > 1e9 ? (v / 1e9).toFixed(2) + 'B' : v > 1e6 ? (v / 1e6).toFixed(2) + 'M' : v.toFixed(0); }
 function fmtChange(c) { return `${c >= 0 ? '+' : ''}${c.toFixed(2)}%`; }
 
 // ═══════════════════════════════════════════════════════════
@@ -140,7 +122,6 @@ const webToolImplementations = {
     // ── analyze_token ──────────────────────────────────────
     analyze_token: async ({ symbol, chain }, context) => {
         try {
-            const onchainos = require('../app/services/onchainos');
             const resolved = await resolveToken(onchainos, symbol, chain);
             if (!resolved) return { success: false, error: `Token "${symbol}" not found.` };
             const { chainIndex, address, fullName } = resolved;
@@ -154,7 +135,8 @@ const webToolImplementations = {
             ]);
 
             const info = priceInfo?.length > 0 ? priceInfo[0] : {};
-            const price = Number(info.price || 0);
+            if (!(Number(info.price) > 0)) return { success: false, error: 'Token price unavailable.' };
+            const price = Number(info.price);
             const change24h = Number(info.priceChange24H || 0);
             const volume24h = Number(info.volume24H || 0);
             const marketCap = Number(info.marketCap || 0);
@@ -192,7 +174,7 @@ const webToolImplementations = {
                     maSignal: ma7 && ma25 ? (ma7 > ma25 ? 'bullish (Golden Cross)' : 'bearish (Death Cross)') : 'unknown',
                     whaleTrades: { total: whaleCount, buys: whaleBuys, sells: whaleSells }
                 },
-                displayMessage: `Analysis for ${upper}: Price $${fmtPrice(price)}, RSI=${rsi14?.toFixed(1) ?? '—'}, MA7/25 ${ma7 > ma25 ? 'bullish' : 'bearish'}, ${whaleCount} whale trades. Please provide your AI analysis verdict.`
+                displayMessage: `Analysis for ${upper}: Price $${fmtPrice(price)}, RSI=${rsi14?.toFixed(1) ?? '—'}, MA7/25 ${ma7 && ma25 ? (ma7 > ma25 ? 'bullish' : 'bearish') : 'unknown'}, ${whaleCount} whale trades. Please provide your AI analysis verdict.`
             };
         } catch (err) { return { success: false, error: `Analyze failed: ${err.message}` }; }
     },
@@ -200,7 +182,6 @@ const webToolImplementations = {
     // ── compare_tokens ─────────────────────────────────────
     compare_tokens: async ({ symbols }, context) => {
         try {
-            const onchainos = require('../app/services/onchainos');
             if (!symbols || !Array.isArray(symbols) || symbols.length < 2) return { success: false, error: 'Need at least 2 token symbols.' };
             const toCompare = symbols.slice(0, 4).map(s => s.trim().toUpperCase());
 
@@ -214,6 +195,7 @@ const webToolImplementations = {
                     onchainos.getMarketCandles(v.chainIndex, v.address, { bar: '1D', limit: 7 }).catch(() => null)
                 ]);
                 const info = priceInfo && Array.isArray(priceInfo) && priceInfo.length > 0 ? priceInfo[0] : {};
+                if (!(Number(info.price) > 0)) throw new Error('Price unavailable for ' + v.symbol);
                 return {
                     symbol: v.symbol, fullName: v.fullName,
                     chain: CHAIN_NAMES[v.chainIndex] || v.chainIndex,
@@ -241,15 +223,13 @@ const webToolImplementations = {
     // ── check_wallet_balance_direct ────────────────────────
     check_wallet_balance_direct: async ({ address }, context) => {
         try {
-            const onchainos = require('../app/services/onchainos');
-            const balances = await onchainos.getAllTokenBalances(address, '196,1,56,501').catch(() => null);
-            if (!balances || !balances.tokenAssets || balances.tokenAssets.length === 0) {
-                return { success: true, displayMessage: `Wallet ${address.slice(0, 8)}...${address.slice(-4)}: No tokens found or empty wallet.` };
-            }
-            const tokens = balances.tokenAssets
+            const result = await onchainos.getWalletBalances(address, '196,1,56,501');
+            const rows = Array.isArray(result) ? result : [result];
+            if (!rows.some(row => Array.isArray(row?.tokenAssets))) throw new Error('Balances unavailable.');
+            const tokens = rows.flatMap(row => row?.tokenAssets || [])
+                .map(t => ({ ...t, balance: t.balance ?? t.holdingAmount, symbol: t.symbol ?? t.tokenSymbol }))
                 .filter(t => Number(t.balance || 0) > 0)
-                .sort((a, b) => Number(b.tokenPrice || 0) * Number(b.balance || 0) - Number(a.tokenPrice || 0) * Number(a.balance || 0))
-                .slice(0, 20);
+                .sort((a, b) => Number(b.tokenPrice || 0) * Number(b.balance || 0) - Number(a.tokenPrice || 0) * Number(a.balance || 0));
             const total = tokens.reduce((s, t) => s + Number(t.tokenPrice || 0) * Number(t.balance || 0), 0);
             return {
                 success: true,
@@ -257,7 +237,7 @@ const webToolImplementations = {
                     address: address,
                     totalValueUSD: `$${total.toFixed(2)}`,
                     tokenCount: tokens.length,
-                    holdings: tokens.map(t => ({
+                    holdings: tokens.slice(0, 20).map(t => ({
                         symbol: t.symbol, chain: CHAIN_NAMES[t.chainIndex] || t.chainIndex,
                         balance: t.balance,
                         valueUSD: `$${(Number(t.tokenPrice || 0) * Number(t.balance || 0)).toFixed(2)}`
@@ -270,8 +250,7 @@ const webToolImplementations = {
     // ── lookup_contract ────────────────────────────────────
     lookup_contract: async ({ address }, context) => {
         try {
-            const onchainos = require('../app/services/onchainos');
-            const info = await onchainos.getTokenInfo('196', address).catch(() => null);
+            const [info] = await onchainos.getTokenBasicInfo([{ chainIndex: '196', tokenContractAddress: address }]);
             if (!info) return { success: false, error: `Contract ${address} not found.` };
             return { success: true, contract: info };
         } catch (err) { return { success: false, error: err.message }; }
@@ -280,30 +259,17 @@ const webToolImplementations = {
     // ── lookup_transaction ─────────────────────────────────
     lookup_transaction: async ({ txhash }, context) => {
         try {
-            const onchainos = require('../app/services/onchainos');
-            const info = await onchainos.getTransactionDetails?.('196', txhash).catch(() => null);
-            if (!info) return { success: true, displayMessage: `Transaction ${txhash.slice(0, 10)}... — use a block explorer for full details: https://www.okx.com/web3/explorer/xlayer/tx/${txhash}` };
+            const info = await onchainos.getTransactionDetail('196', txhash).then(rows => Array.isArray(rows) ? rows[0] : rows);
+            if (!info) return { success: false, error: 'Transaction unavailable', displayMessage: `Transaction ${txhash.slice(0, 10)}... — use a block explorer for full details: https://www.okx.com/web3/explorer/xlayer/tx/${txhash}` };
             return { success: true, transaction: info };
-        } catch (err) { return { success: true, displayMessage: `View transaction: https://www.okx.com/web3/explorer/xlayer/tx/${txhash}` }; }
+        } catch (err) { return { success: false, error: 'Transaction unavailable', displayMessage: `View transaction: https://www.okx.com/web3/explorer/xlayer/tx/${txhash}` }; }
     },
 
     // ── set_price_alert ────────────────────────────────────
     set_price_alert: async ({ symbol, target_price, direction = 'above' }, context) => {
         try {
-            const { dbRun, dbAll } = require('../../db/core');
-            const onchainos = require('../app/services/onchainos');
-            const userId = context.userId;
-            const existing = await dbAll('SELECT id FROM user_price_alerts WHERE userId = ? AND active = 1', [userId]);
-            if (existing.length >= 5) return { success: false, error: 'Max 5 active alerts allowed.' };
-            let chainIndex = KNOWN_CHAIN[symbol.toUpperCase()] || null;
-            let tokenAddress = null;
-            if (!chainIndex) {
-                const sr = await onchainos.getTokenSearch('196,1,56,501', symbol).catch(() => []);
-                if (sr?.length > 0) { chainIndex = sr[0].chainIndex; tokenAddress = sr[0].tokenContractAddress; }
-            }
-            const dir = direction === 'below' ? 'below' : 'above';
-            await dbRun('INSERT INTO user_price_alerts (userId, chatId, symbol, chainIndex, tokenAddress, targetPrice, direction) VALUES (?, ?, ?, ?, ?, ?, ?)',
-                [userId, userId, symbol.toUpperCase(), chainIndex, tokenAddress, target_price, dir]);
+            const { createThresholdAlert } = require('../features/thresholdAlerts');
+            const { dir } = await createThresholdAlert(context.userId, context.userId, { symbol, target_price, direction });
             return { success: true, displayMessage: `🔔 Alert set: ${symbol.toUpperCase()} ${dir} $${target_price}` };
         } catch (err) { return { success: false, error: err.message }; }
     },
@@ -339,7 +305,6 @@ const webToolImplementations = {
     add_favorite_token: async ({ symbol }, context) => {
         try {
             const { dbRun, dbAll } = require('../../db/core');
-            const onchainos = require('../app/services/onchainos');
             const userId = context.userId;
             const existing = await dbAll('SELECT id FROM user_favorite_tokens WHERE userId = ?', [userId]);
             if (existing.length >= 10) return { success: false, error: 'Max 10 favorites.' };
@@ -364,7 +329,6 @@ const webToolImplementations = {
     check_favorite_prices: async ({}, context) => {
         try {
             const { dbAll } = require('../../db/core');
-            const onchainos = require('../app/services/onchainos');
             const userId = context.userId;
             const favorites = await dbAll('SELECT * FROM user_favorite_tokens WHERE userId = ? ORDER BY addedAt', [userId]);
             if (!favorites.length) return { success: true, displayMessage: 'No favorite tokens saved yet.' };
@@ -373,7 +337,9 @@ const webToolImplementations = {
             return {
                 success: true,
                 favorites: favorites.map((f, i) => {
-                    const pi = prices?.[i] || {};
+                    const pi = prices?.find(p => String(p.chainIndex) === String(f.chainIndex)
+                        && p.tokenContractAddress === f.tokenAddress) || (prices?.[i]?.tokenContractAddress ? null : prices?.[i]);
+                    if (!(Number(pi?.price) > 0)) return { symbol: f.symbol, price: null, change24h: null };
                     return {
                         symbol: f.symbol, chain: CHAIN_NAMES[f.chainIndex] || f.chainIndex,
                         price: `$${fmtPrice(Number(pi.price || 0))}`,

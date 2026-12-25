@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import api from '@/api/client';
@@ -7,30 +7,15 @@ import CheckinTab from '@/components/groups/CheckinTab';
 import WelcomeTab from '@/components/groups/WelcomeTab';
 import ModerationTab from '@/components/groups/ModerationTab';
 import PriceAlertsTab from '@/components/groups/PriceAlertsTab';
-import LanguageTab from '@/components/groups/LanguageTab';
 import useToastStore from '@/stores/toastStore';
 import {
     MessageSquare, Search, Settings, RefreshCw, Users as UsersIcon, X, Send,
     Shield, ChevronRight, Loader2, Bell, BellOff, FileText, Ban, Zap,
     Gamepad2, TrendingUp, Clock, Globe, CalendarCheck, UserCheck,
-    Trophy, Target, BarChart3, Save, ChevronDown, AlertCircle,
-    Volume2, VolumeX, Link, File, AlertTriangle, Plus, Trash2, Play,
-    Hash, Timer, Tag,
 } from 'lucide-react';
 
 const LANG_FLAGS = { en: '🇺🇸', vi: '🇻🇳', zh: '🇨🇳', ko: '🇰🇷', ru: '🇷🇺', id: '🇮🇩' };
 const LANG_LABELS = { en: 'English', vi: 'Tiếng Việt', zh: '中文', ko: '한국어', ru: 'Русский', id: 'Indonesia' };
-const WELCOME_ACTIONS = ['kick', 'ban', 'mute'];
-const PA_CHAINS = [
-    { chainIndex: '196', shortName: 'xlayer', label: 'X Layer' },
-    { chainIndex: '1', shortName: 'eth', label: 'Ethereum' },
-    { chainIndex: '56', shortName: 'bsc', label: 'BSC' },
-    { chainIndex: '137', shortName: 'polygon', label: 'Polygon' },
-    { chainIndex: '42161', shortName: 'arbitrum', label: 'Arbitrum' },
-    { chainIndex: '8453', shortName: 'base', label: 'Base' },
-    { chainIndex: '501', shortName: 'solana', label: 'Solana' },
-];
-
 function timeAgo(ts, t) {
     if (!ts) return '—';
     const sec = Math.floor(Date.now() / 1000) - ts;
@@ -39,13 +24,6 @@ function timeAgo(ts, t) {
     if (sec < 86400) return `${Math.floor(sec / 3600)}${t?.('dashboard.groupDetail.timeHour') || 'h ago'}`;
     return `${Math.floor(sec / 86400)}${t?.('dashboard.groupDetail.timeDay') || 'd ago'}`;
 }
-
-const LB_MODES = [
-    { id: 'streak', label: '🔥 Streak' },
-    { id: 'total', label: '📊 Total' },
-    { id: 'points', label: '⭐ Points' },
-    { id: 'longest', label: '🏆 Longest' },
-];
 
 /* ═══════════════════════════════════════════════
    User Group Detail Modal
@@ -69,21 +47,6 @@ function UserGroupDetailModal({ group, onClose, onRefresh }) {
     const [sendingMsg, setSendingMsg] = useState(false);
     const [msgSent, setMsgSent] = useState(false);
 
-    // Checkin state
-    const [checkinSettings, setCheckinSettings] = useState(null);
-    const [checkinLoading, setCheckinLoading] = useState(false);
-    const [editingCheckin, setEditingCheckin] = useState(null);
-    const [savingCheckin, setSavingCheckin] = useState(false);
-    const [leaderboard, setLeaderboard] = useState([]);
-    const [lbMode, setLbMode] = useState('streak');
-    const [lbLoading, setLbLoading] = useState(false);
-
-    // Welcome state
-    const [welcome, setWelcome] = useState({ enabled: false, timeLimitSeconds: 60, maxAttempts: 3, action: 'kick', questionWeights: { math: 50, physics: 0, chemistry: 0, okx: 25, crypto: 25 }, titleTemplate: '' });
-    const [welcomeLoading, setWelcomeLoading] = useState(false);
-    const [savingWelcome, setSavingWelcome] = useState(false);
-    const prevWelcomeRef = useRef(null);
-
     // Language state
     const [groupLang, setGroupLang] = useState('en');
     const [savingLang, setSavingLang] = useState(false);
@@ -91,37 +54,6 @@ function UserGroupDetailModal({ group, onClose, onRefresh }) {
     // Subscription state
     const [subEnabled, setSubEnabled] = useState(false);
     const [subLang, setSubLang] = useState('en');
-
-    // Moderation state
-    const [modMembers, setModMembers] = useState([]);
-    const [modLoading, setModLoading] = useState(false);
-    const [modSearch, setModSearch] = useState('');
-    const [modAction, setModAction] = useState(null); // { type, userId, firstName }
-    const [modMuteDuration, setModMuteDuration] = useState(3600);
-    const [modWarnReason, setModWarnReason] = useState('');
-    const [modActing, setModActing] = useState(false);
-    const [modWarnings, setModWarnings] = useState([]);
-    const [modLocks, setModLocks] = useState({ lockLinks: false, lockFiles: false, antifloodLimit: 0 });
-    const [modSavingLocks, setModSavingLocks] = useState(false);
-
-    // Price Alerts state
-    const [paTokens, setPaTokens] = useState([]);
-    const [paTarget, setPaTarget] = useState(null);
-    const [paLoading, setPaLoading] = useState(false);
-    const [paAdding, setPaAdding] = useState(false);
-    const [paForm, setPaForm] = useState({ tokenAddress: '', tokenLabel: '', intervalSeconds: 3600, chainIndex: '196', chainShortName: 'xlayer' });
-    const [paEditing, setPaEditing] = useState(null);
-    const [paSaving, setPaSaving] = useState(false);
-    const [paTitles, setPaTitles] = useState([]);
-    const [paTitleInput, setPaTitleInput] = useState('');
-    const [paSelectedToken, setPaSelectedToken] = useState(null);
-    const [paMedia, setPaMedia] = useState([]);
-    const [paMediaInput, setPaMediaInput] = useState('');
-    const [paMediaToken, setPaMediaToken] = useState(null);
-
-    // Auto-sync state — keeps dashboard in sync with Telegram commands
-    const [lastSynced, setLastSynced] = useState(null);
-    const syncTimerRef = useRef(null);
 
     const loadDetail = useCallback(async () => {
         setLoading(true);
@@ -143,92 +75,6 @@ function UserGroupDetailModal({ group, onClose, onRefresh }) {
     }, [group.chatId]);
 
     useEffect(() => { loadDetail(); }, [loadDetail]);
-
-    // Load checkin when tab changes
-    useEffect(() => {
-        if (tab === 'checkin') {
-            setCheckinLoading(true);
-            api.getUserGroupCheckin(group.chatId)
-                .then(r => { setCheckinSettings(r?.settings || {}); })
-                .catch(() => setCheckinSettings({}))
-                .finally(() => setCheckinLoading(false));
-        }
-    }, [tab, group.chatId]);
-
-    // Reusable welcome loader for auto-sync
-    const loadWelcomeData = useCallback(async (showLoading = true) => {
-        if (showLoading) setWelcomeLoading(true);
-        try {
-            const r = await api.getUserGroupWelcome(group.chatId);
-            setWelcome(prev => {
-                const data = r || { enabled: false, timeLimitSeconds: 60, maxAttempts: 3, action: 'kick', questionWeights: { math: 50, physics: 0, chemistry: 0, okx: 25, crypto: 25 }, titleTemplate: '' };
-                return { ...data, _preview: prev._preview };
-            });
-            setLastSynced(Date.now());
-        } catch { /* silent */ }
-        if (showLoading) setWelcomeLoading(false);
-    }, [group.chatId]);
-
-    // Load welcome when tab changes
-    useEffect(() => {
-        if (tab === 'welcome') loadWelcomeData(true);
-    }, [tab, group.chatId]);
-
-    // Reusable loaders for auto-sync
-    const loadModData = useCallback(async (showLoading = true) => {
-        if (showLoading) setModLoading(true);
-        try {
-            const [membersRes, warningsRes] = await Promise.all([
-                api.getUserGroupMembers(group.chatId).catch(() => ({ members: [] })),
-                api.getGroupWarnings(group.chatId).catch(() => ({ warnings: [] })),
-            ]);
-            setModMembers(membersRes?.members || []);
-            setModWarnings(warningsRes?.warnings || []);
-            if (detail?.settings) {
-                setModLocks({
-                    lockLinks: !!detail.settings.lockLinks,
-                    lockFiles: !!detail.settings.lockFiles,
-                    antifloodLimit: detail.settings.antifloodLimit || 0,
-                });
-            }
-            setLastSynced(Date.now());
-        } catch { /* silent */ }
-        if (showLoading) setModLoading(false);
-    }, [group.chatId, detail]);
-
-    const loadPaData = useCallback(async (showLoading = true) => {
-        if (showLoading) setPaLoading(true);
-        try {
-            const r = await api.getPriceAlerts(group.chatId);
-            setPaTokens(r?.tokens || []);
-            setPaTarget(r?.target || null);
-            setLastSynced(Date.now());
-        } catch { /* silent */ }
-        if (showLoading) setPaLoading(false);
-    }, [group.chatId]);
-
-    // Load moderation data when tab changes
-    useEffect(() => {
-        if (tab === 'moderation') loadModData(true);
-    }, [tab, group.chatId, detail]);
-
-    // Load price alerts when tab changes
-    useEffect(() => {
-        if (tab === 'pricealerts') loadPaData(true);
-    }, [tab, group.chatId]);
-
-    // Auto-sync: poll every 30s when on moderation, pricealerts, or welcome tab
-    useEffect(() => {
-        if (syncTimerRef.current) clearInterval(syncTimerRef.current);
-        if (tab === 'moderation') {
-            syncTimerRef.current = setInterval(() => loadModData(false), 30_000);
-        } else if (tab === 'pricealerts') {
-            syncTimerRef.current = setInterval(() => loadPaData(false), 30_000);
-        } else if (tab === 'welcome') {
-            syncTimerRef.current = setInterval(() => loadWelcomeData(false), 30_000);
-        }
-        return () => { if (syncTimerRef.current) clearInterval(syncTimerRef.current); };
-    }, [tab, loadModData, loadPaData, loadWelcomeData]);
 
     const saveSettings = async () => {
         setSaving(true);
@@ -265,58 +111,6 @@ function UserGroupDetailModal({ group, onClose, onRefresh }) {
         }
     };
 
-    const saveCheckinSettings = async () => {
-        if (!editingCheckin) return;
-        setSavingCheckin(true);
-        try {
-            await api.updateUserGroupCheckin(group.chatId, {
-                dailyPoints: Number(editingCheckin.dailyPoints),
-                timezone: editingCheckin.timezone,
-                summaryWindow: Number(editingCheckin.summaryWindow),
-                autoMessageEnabled: editingCheckin.autoMessageEnabled ? 1 : 0,
-            });
-            setEditingCheckin(null);
-            toast.success(t('dashboard.common.saved') || 'Saved!');
-            // Reload
-            const r = await api.getUserGroupCheckin(group.chatId);
-            setCheckinSettings(r?.settings || {});
-        } catch (e) { toast.error(e?.message || t('dashboard.common.toastError')); }
-        setSavingCheckin(false);
-    };
-
-    const loadLeaderboard = async (mode) => {
-        setLbLoading(true);
-        try {
-            const r = await api.getUserGroupCheckinLeaderboard(group.chatId, mode);
-            setLeaderboard(r?.leaderboard || []);
-        } catch { setLeaderboard([]); }
-        setLbLoading(false);
-    };
-
-    const saveWelcomeSettings = async () => {
-        setSavingWelcome(true);
-        const prev = JSON.parse(JSON.stringify(welcome));
-        try {
-            const { _preview, stats, ...payload } = welcome;
-            await api.updateUserGroupWelcome(group.chatId, payload);
-            prevWelcomeRef.current = prev;
-            toast.success(
-                <span>{t('dashboard.common.saved') || 'Saved!'} <button onClick={() => {
-                    if (prevWelcomeRef.current) {
-                        const restore = prevWelcomeRef.current;
-                        setWelcome(restore);
-                        const { _preview: _p, stats: _s, ...restorePayload } = restore;
-                        api.updateUserGroupWelcome(group.chatId, restorePayload).catch(() => {});
-                        toast.success(t('dashboard.userGroups.undone') || 'Undone!');
-                        prevWelcomeRef.current = null;
-                    }
-                }} className="underline ml-1 opacity-70 hover:opacity-100">↩ Undo</button></span>,
-                5000
-            );
-        } catch (e) { toast.error(e?.message || t('dashboard.common.toastError')); }
-        setSavingWelcome(false);
-    };
-
     const saveLanguage = async () => {
         setSavingLang(true);
         try {
@@ -337,153 +131,6 @@ function UserGroupDetailModal({ group, onClose, onRefresh }) {
         { id: 'pricealerts', icon: TrendingUp, label: t('dashboard.userGroups.priceAlerts') || 'Price Alerts' },
         { id: 'message', icon: Send, label: t('dashboard.groupDetail.sendMessage') || 'Message' },
     ];
-
-    // Synced with Telegram bot INTERVAL_OPTIONS (priceAlerts.js line 67)
-    const INTERVAL_OPTIONS = [
-        { value: 60, label: '1m' },
-        { value: 120, label: '2m' },
-        { value: 300, label: '5m' },
-        { value: 600, label: '10m' },
-        { value: 1800, label: '30m' },
-        { value: 3600, label: '1h' },
-        { value: 7200, label: '2h' },
-        { value: 18000, label: '5h' },
-        { value: 43200, label: '12h' },
-        { value: 86400, label: '24h' },
-    ];
-
-    const addPriceAlertToken = async () => {
-        if (!paForm.tokenAddress.trim()) return;
-        setPaAdding(true);
-        try {
-            await api.addPriceAlert(group.chatId, paForm);
-            toast.success(t('dashboard.userGroups.tokenAdded') || 'Token added!');
-            setPaForm({ tokenAddress: '', tokenLabel: '', intervalSeconds: 3600, chainIndex: '196', chainShortName: 'xlayer' });
-            const r = await api.getPriceAlerts(group.chatId);
-            setPaTokens(r?.tokens || []);
-        } catch (e) { toast.error(e?.message || t('dashboard.common.toastError')); }
-        setPaAdding(false);
-    };
-
-    const updatePaToken = async (tokenId, patch) => {
-        setPaSaving(true);
-        try {
-            await api.updatePriceAlert(group.chatId, tokenId, patch);
-            toast.success(t('dashboard.common.saved') || 'Saved!');
-            setPaEditing(null);
-            const r = await api.getPriceAlerts(group.chatId);
-            setPaTokens(r?.tokens || []);
-        } catch (e) { toast.error(e?.message || t('dashboard.common.toastError')); }
-        setPaSaving(false);
-    };
-
-    const deletePaToken = async (tokenId) => {
-        try {
-            await api.deletePriceAlert(group.chatId, tokenId);
-            toast.success(t('dashboard.userGroups.tokenDeleted') || 'Token deleted!');
-            setPaTokens(prev => prev.filter(tk => tk.id !== tokenId));
-            if (paSelectedToken === tokenId) { setPaSelectedToken(null); setPaTitles([]); }
-        } catch (e) { toast.error(e?.message || t('dashboard.common.toastError')); }
-    };
-
-    const sendNow = async (tokenId) => {
-        try {
-            await api.sendPriceAlertNow(group.chatId, tokenId);
-            toast.success(t('dashboard.userGroups.alertSent') || 'Alert sent!');
-        } catch (e) { toast.error(e?.message || t('dashboard.common.toastError')); }
-    };
-
-    const loadTitles = async (tokenId) => {
-        setPaSelectedToken(tokenId);
-        try {
-            const r = await api.getPriceAlertTitles(group.chatId, tokenId);
-            setPaTitles(r?.titles || []);
-        } catch { setPaTitles([]); }
-    };
-
-    const addTitle = async () => {
-        if (!paTitleInput.trim() || !paSelectedToken) return;
-        try {
-            await api.addPriceAlertTitle(group.chatId, paSelectedToken, paTitleInput.trim());
-            toast.success(t('dashboard.userGroups.titleAdded') || 'Title added!');
-            setPaTitleInput('');
-            const r = await api.getPriceAlertTitles(group.chatId, paSelectedToken);
-            setPaTitles(r?.titles || []);
-        } catch (e) { toast.error(e?.message || t('dashboard.common.toastError')); }
-    };
-
-    const deleteTitle = async (titleId) => {
-        try {
-            await api.deletePriceAlertTitle(group.chatId, titleId);
-            toast.success(t('dashboard.userGroups.titleDeleted') || 'Title deleted!');
-            setPaTitles(prev => prev.filter(tl => tl.id !== titleId));
-        } catch (e) { toast.error(e?.message || t('dashboard.common.toastError')); }
-    };
-
-    const loadMedia = async (tokenId) => {
-        setPaMediaToken(tokenId);
-        try {
-            const r = await api.getPriceAlertMedia(group.chatId, tokenId);
-            setPaMedia(r?.media || []);
-        } catch { setPaMedia([]); }
-    };
-
-    const addMedia = async () => {
-        if (!paMediaInput.trim() || !paMediaToken) return;
-        try {
-            await api.addPriceAlertMedia(group.chatId, paMediaToken, 'photo', paMediaInput.trim());
-            toast.success(t('dashboard.userGroups.mediaAdded') || 'Media added!');
-            setPaMediaInput('');
-            const r = await api.getPriceAlertMedia(group.chatId, paMediaToken);
-            setPaMedia(r?.media || []);
-        } catch (e) { toast.error(e?.message || t('dashboard.common.toastError')); }
-    };
-
-    const deleteMedia = async (mediaId) => {
-        try {
-            await api.deletePriceAlertMedia(group.chatId, mediaId);
-            toast.success(t('dashboard.userGroups.mediaDeleted') || 'Media deleted!');
-            setPaMedia(prev => prev.filter(m => m.id !== mediaId));
-        } catch (e) { toast.error(e?.message || t('dashboard.common.toastError')); }
-    };
-
-    const MUTE_DURATIONS = [
-        { value: 300, label: '5m' },
-        { value: 3600, label: '1h' },
-        { value: 86400, label: '24h' },
-        { value: 604800, label: '7d' },
-        { value: 0, label: '∞' },
-    ];
-
-    const handleModAction = async () => {
-        if (!modAction) return;
-        setModActing(true);
-        try {
-            const { type, userId } = modAction;
-            if (type === 'ban') await api.moderateBan(group.chatId, userId);
-            else if (type === 'kick') await api.moderateKick(group.chatId, userId);
-            else if (type === 'mute') await api.moderateMute(group.chatId, userId, modMuteDuration);
-            else if (type === 'unmute') await api.moderateUnmute(group.chatId, userId);
-            else if (type === 'warn') await api.moderateWarn(group.chatId, userId, modWarnReason);
-            toast.success(t('dashboard.common.saved') || `${type} success!`);
-            setModAction(null);
-            setModWarnReason('');
-            setLastSynced(Date.now());
-            // Refresh warnings
-            api.getGroupWarnings(group.chatId).then(r => setModWarnings(r?.warnings || [])).catch(() => {});
-        } catch (e) { toast.error(e?.message || t('dashboard.common.toastError')); }
-        setModActing(false);
-    };
-
-    const saveModLocks = async () => {
-        setModSavingLocks(true);
-        try {
-            await api.updateGroupLocks(group.chatId, modLocks);
-            toast.success(t('dashboard.common.saved') || 'Saved!');
-            setLastSynced(Date.now());
-        } catch (e) { toast.error(e?.message || t('dashboard.common.toastError')); }
-        setModSavingLocks(false);
-    };
 
     return createPortal(
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm" onClick={onClose}>
@@ -657,12 +304,6 @@ function UserGroupDetailModal({ group, onClose, onRefresh }) {
                         <button onClick={onClose} className="btn-secondary !text-xs !px-4 !py-2">
                             {t('dashboard.common.cancel') || 'Cancel'}
                         </button>
-                        {tab === 'welcome' && (
-                            <button onClick={saveWelcomeSettings} disabled={savingWelcome} className="btn-primary !text-xs !px-4 !py-2 flex items-center gap-1.5">
-                                {savingWelcome ? <Loader2 size={12} className="animate-spin" /> : <Shield size={12} />}
-                                {t('dashboard.common.save') || 'Save'}
-                            </button>
-                        )}
                         {tab === 'language' && (
                             <button onClick={saveLanguage} disabled={savingLang} className="btn-primary !text-xs !px-4 !py-2 flex items-center gap-1.5">
                                 {savingLang ? <Loader2 size={12} className="animate-spin" /> : <Globe size={12} />}

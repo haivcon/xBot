@@ -5,6 +5,10 @@
  *
  * Factory pattern: createFunctionTools(toolDeps) returns { getAvailableFunctions, executeFunctionCall, toolFunctionImplementations }
  */
+const {
+  _buildPriceCard, _tokenSearchCache, _buildTokenListPage, _buildTokenListKeyboard,
+  _buildSparkline, _extractCandelCloses, _calculateRSI, _calculateMA
+} = require('./tokenSearch');
 const logger = require('../../core/logger');
 const log = logger.child('AI:FnTools');
 const { assertExecutionEnabled } = require('../../core/executionPolicy');
@@ -1570,7 +1574,7 @@ function createFunctionTools(toolDeps) {
         const upperKeyword = keyword.toUpperCase();
         // Known token → instant price card
         const known = KNOWN_TOKENS[upperKeyword];
-        const lang = getLang(msg.chat.id);
+        const lang = await getLang(msg);
         if (known) {
           const priceCard = await _buildPriceCard(onchainos, known.chainIndex, known.address, known.symbol, known.fullName, chainNames, t, lang);
           return { success: true, displayMessage: priceCard };
@@ -1665,7 +1669,7 @@ function createFunctionTools(toolDeps) {
           const tokenInfo = await onchainos.getTokenBasicInfo([{ chainIndex: ci, tokenContractAddress: walletAddress }]).catch(() => null);
           if (tokenInfo && Array.isArray(tokenInfo) && tokenInfo.length > 0 && tokenInfo[0].tokenSymbol) {
             const ti = tokenInfo[0];
-            const wLang = getLang(msg.chat.id);
+            const wLang = await getLang(msg);
             const chainNames = { '1': 'Ethereum', '56': 'BSC', '196': 'X Layer', '137': 'Polygon', '501': 'Solana', '42161': 'Arbitrum', '8453': 'Base' };
             const priceCard = await _buildPriceCard(onchainos, ci, walletAddress, ti.tokenSymbol, ti.tokenFullName || ti.tokenSymbol, chainNames, t, wLang);
             await bot.sendMessage(msg.chat.id, `💡 ${t(wLang, 'ai_detected_token')}\n\n` + priceCard, {
@@ -1717,7 +1721,7 @@ function createFunctionTools(toolDeps) {
         }
         holdings.sort((a, b) => b.valueUSD - a.valueUSD);
         const topHoldings = holdings.slice(0, 15);
-        const wLang = getLang(msg.chat.id);
+        const wLang = await getLang(msg);
         // Build professional display message with OKX Explorer links
         const addrShort = `${walletAddress.slice(0, 6)}...${walletAddress.slice(-4)}`;
         const mainChain = Object.keys(chainTotals).sort((a, b) => (chainTotals[b] || 0) - (chainTotals[a] || 0))[0] || '196';
@@ -1791,7 +1795,7 @@ function createFunctionTools(toolDeps) {
           'OKB': { chainIndex: '196', address: '0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee', symbol: 'OKB', fullName: 'OKB' }
         };
         const chainNames = { '1': 'Ethereum', '56': 'BSC', '196': 'X Layer', '137': 'Polygon', '501': 'Solana', '42161': 'Arbitrum', '8453': 'Base' };
-        const lang = getLang(msg.chat.id);
+        const lang = await getLang(msg);
         // Resolve each symbol to chain+address
         const resolved = await Promise.all(toCompare.map(async sym => {
           const known = KNOWN_TOKENS[sym];
@@ -1841,7 +1845,7 @@ function createFunctionTools(toolDeps) {
       try {
         const onchainos = require('../../services/onchainos');
         const { msg, bot } = context;
-        const lang = getLang(msg.chat.id);
+        const lang = await getLang(msg);
         // Resolve token
         const KNOWN = {
           'BTC': { ci: '1', addr: '0x2260fac5e5542a773aa44fbcfedf7c193bc2c599', fn: 'Bitcoin' },
@@ -1950,7 +1954,7 @@ function createFunctionTools(toolDeps) {
         const { dbGet, dbRun } = require('../../../db/core');
         const { msg } = context;
         const userId = String(msg.from?.id || msg.chat.id);
-        const lang = getLang(msg.chat.id);
+        const lang = await getLang(msg);
         // Ensure row exists
         await dbRun('INSERT OR IGNORE INTO user_game_rewards (userId) VALUES (?)', [userId]);
         const row = await dbGet('SELECT * FROM user_game_rewards WHERE userId = ?', [userId]);
@@ -1967,7 +1971,7 @@ function createFunctionTools(toolDeps) {
         const onchainos = require('../../services/onchainos');
         const { msg, bot } = context;
         const userId = String(msg.from?.id || msg.chat.id);
-        const lang = getLang(msg.chat.id);
+        const lang = await getLang(msg);
         if (!points || points < 100) return { success: false, error: t(lang, 'ai_reward_insufficient') + ' (min 100)' };
         // Check balance
         await dbRun('INSERT OR IGNORE INTO user_game_rewards (userId) VALUES (?)', [userId]);
@@ -2014,13 +2018,7 @@ function createFunctionTools(toolDeps) {
     manage_trading_wallet: async ({ action, walletId, walletName, tags, privateKeys }, context) => {
       try {
         const { msg, bot } = context;
-        let lang;
-        try {
-          const { getLang: _getLangAsync } = require('../../app/language');
-          lang = await _getLangAsync(msg);
-        } catch (_e) {
-          lang = getLang(msg.chat.id);
-        }
+        const lang = await getLang(msg);
         const userId = String(msg.from?.id || msg.chat.id);
         const { dbGet, dbRun, dbAll } = require('../../../db/core');
 
@@ -2209,14 +2207,14 @@ function createFunctionTools(toolDeps) {
           setTimeout(() => { bot.deleteMessage(msg.chat.id, keyMsg.message_id).catch(() => { }); }, 30000);
           return { success: true, action: 'export_key' };
 
-        } else if (action === 'balance' || action === 'menu') {
-          await _sendTradingWalletMenu(bot, msg.chat.id, null, lang, userId, t);
-          return { success: true, action: 'trading_menu_shown' };
         }
 
-        // Default: show menu
-        await _sendTradingWalletMenu(bot, msg.chat.id, null, lang, userId, t);
-        return { success: true, action: 'trading_menu_shown' };
+        if (msg.chat.type !== 'private') {
+          return { success: false, displayMessage: t(lang, 'ai_dm_only').replace(/<[^>]+>/g, '') };
+        }
+        const wallets = await dbAll('SELECT id, address, isDefault FROM user_trading_wallets WHERE userId = ? ORDER BY isDefault DESC, id', [userId]);
+        const displayMessage = wallets.map(w => (w.isDefault ? '⭐ ' : '') + '#' + w.id + ' ' + w.address).join('\n');
+        return { success: true, displayMessage: displayMessage || t(lang, 'tw_none') };
       } catch (error) { return { success: false, error: error.message }; }
     },
     // ────────────────────────────────────────────────────────────
@@ -2226,7 +2224,7 @@ function createFunctionTools(toolDeps) {
       try {
         const onchainos = require('../../services/onchainos');
         const { msg, bot } = context;
-        const lang = getLang(msg.chat.id);
+        const lang = await getLang(msg);
         const chainIndex = chain || '196';
         // Resolve token addresses
         const TOKEN_MAP = {
@@ -2314,25 +2312,11 @@ function createFunctionTools(toolDeps) {
     // ────────────────────────────────────────────────────────────
     set_price_alert: async ({ symbol, target_price, direction = 'above' }, context) => {
       try {
-        const { dbRun, dbAll } = require('../../../db/core');
-        const onchainos = require('../../services/onchainos');
+        const { createThresholdAlert } = require('../../features/thresholdAlerts');
         const { msg } = context;
         const userId = String(msg.from?.id || msg.chat.id);
-        const lang = getLang(msg.chat.id);
-        // Check limit
-        const existing = await dbAll('SELECT id FROM user_price_alerts WHERE userId = ? AND active = 1', [userId]);
-        if (existing.length >= 5) return { success: false, error: t(lang, 'ai_alert_set') + ' Max 5 alerts.' };
-        // Resolve token
-        const KNOWN = { 'BTC': '1', 'ETH': '1', 'USDT': '1', 'BNB': '56', 'SOL': '501', 'OKB': '196' };
-        let chainIndex = KNOWN[symbol.toUpperCase()] || null;
-        let tokenAddress = null;
-        if (!chainIndex) {
-          const sr = await onchainos.getTokenSearch('196,1,56,501', symbol).catch(() => []);
-          if (sr && sr.length > 0) { chainIndex = sr[0].chainIndex; tokenAddress = sr[0].tokenContractAddress; }
-        }
-        const dir = direction === 'below' ? 'below' : 'above';
-        await dbRun('INSERT INTO user_price_alerts (userId, chatId, symbol, chainIndex, tokenAddress, targetPrice, direction) VALUES (?, ?, ?, ?, ?, ?, ?)',
-          [userId, String(msg.chat.id), symbol.toUpperCase(), chainIndex, tokenAddress, target_price, dir]);
+        const lang = await getLang(msg);
+        const { dir } = await createThresholdAlert(userId, msg.chat.id, { symbol, target_price, direction });
         const dirStr = t(lang, dir === 'above' ? 'ai_alert_above' : 'ai_alert_below');
         return { success: true, displayMessage: `${t(lang, 'ai_alert_set')} ${symbol.toUpperCase()} ${dirStr} $${target_price}` };
       } catch (error) { return { success: false, error: error.message }; }
@@ -2342,7 +2326,7 @@ function createFunctionTools(toolDeps) {
         const { dbAll } = require('../../../db/core');
         const { msg } = context;
         const userId = String(msg.from?.id || msg.chat.id);
-        const lang = getLang(msg.chat.id);
+        const lang = await getLang(msg);
         const alerts = await dbAll('SELECT * FROM user_price_alerts WHERE userId = ? AND active = 1 ORDER BY createdAt DESC', [userId]);
         if (!alerts.length) return { success: true, displayMessage: `📭 ${t(lang, 'ai_no_active_alerts')}` };
         let text = `🔔 <b>${t(lang, 'ai_price_alerts_title')} (${alerts.length})</b>\n━━━━━━━━━━━━━━━━━━\n`;
@@ -2358,7 +2342,7 @@ function createFunctionTools(toolDeps) {
         const { dbRun, dbGet } = require('../../../db/core');
         const { msg } = context;
         const userId = String(msg.from?.id || msg.chat.id);
-        const lang = getLang(msg.chat.id);
+        const lang = await getLang(msg);
         const alert = await dbGet('SELECT * FROM user_price_alerts WHERE id = ? AND userId = ?', [alert_id, userId]);
         if (!alert) return { success: false, error: `${t(lang, 'ai_alert_not_found')} #${alert_id}` };
         await dbRun('UPDATE user_price_alerts SET active = 0 WHERE id = ?', [alert_id]);
@@ -2374,7 +2358,7 @@ function createFunctionTools(toolDeps) {
         const onchainos = require('../../services/onchainos');
         const { msg } = context;
         const userId = String(msg.from?.id || msg.chat.id);
-        const lang = getLang(msg.chat.id);
+        const lang = await getLang(msg);
         // Check limit
         const existing = await dbAll('SELECT id FROM user_favorite_tokens WHERE userId = ?', [userId]);
         if (existing.length >= 10) return { success: false, error: 'Max 10 favorites.' };
@@ -2398,7 +2382,7 @@ function createFunctionTools(toolDeps) {
         const { dbRun } = require('../../../db/core');
         const { msg } = context;
         const userId = String(msg.from?.id || msg.chat.id);
-        const lang = getLang(msg.chat.id);
+        const lang = await getLang(msg);
         await dbRun('DELETE FROM user_favorite_tokens WHERE userId = ? AND symbol = ?', [userId, symbol.toUpperCase()]);
         return { success: true, displayMessage: `${t(lang, 'ai_remove_favorite')}: ${symbol.toUpperCase()}` };
       } catch (error) { return { success: false, error: error.message }; }
@@ -2409,7 +2393,7 @@ function createFunctionTools(toolDeps) {
         const onchainos = require('../../services/onchainos');
         const { msg, bot } = context;
         const userId = String(msg.from?.id || msg.chat.id);
-        const lang = getLang(msg.chat.id);
+        const lang = await getLang(msg);
         const favorites = await dbAll('SELECT * FROM user_favorite_tokens WHERE userId = ? ORDER BY addedAt', [userId]);
         if (!favorites.length) return { success: true, displayMessage: `📭 ${t(lang, 'ai_favorites_empty')}` };
         // Batch price fetch

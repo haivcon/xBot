@@ -4,7 +4,7 @@
 # ═══════════════════════════════════════════
 
 # --- Stage 1: Build dashboard ---
-FROM node:20-slim AS dashboard-builder
+FROM node:22-slim AS dashboard-builder
 WORKDIR /build/dashboard
 COPY dashboard/package*.json ./
 RUN npm ci --no-audit --no-fund
@@ -12,7 +12,7 @@ COPY dashboard/ ./
 RUN npm run build
 
 # --- Stage 2: Install bot dependencies ---
-FROM node:20-slim AS deps
+FROM node:22-slim AS deps
 WORKDIR /build
 # Install native build tools for sqlite3, canvas
 RUN apt-get update && apt-get install -y --no-install-recommends \
@@ -23,7 +23,7 @@ COPY package*.json ./
 RUN npm ci --no-audit --no-fund --omit=dev
 
 # --- Stage 3: Production image ---
-FROM node:20-slim AS production
+FROM node:22-slim AS production
 LABEL maintainer="XBot" description="XBot Telegram Bot + Dashboard"
 
 # Install runtime dependencies for native modules
@@ -38,7 +38,11 @@ WORKDIR /app
 COPY --from=deps /build/node_modules ./node_modules
 
 # Copy bot source
-COPY package.json index.js db.js ./
+COPY package.json index.js db.js i18n.js safe-wrapper.js ./
+COPY db/ ./db/
+COPY data/*.js ./data/
+COPY assets/fonts/ ./assets/fonts/
+COPY config/onchainos-skills.lock.json ./config/
 COPY src/ ./src/
 COPY locales/ ./locales/
 
@@ -46,16 +50,18 @@ COPY locales/ ./locales/
 COPY --from=dashboard-builder /build/dashboard/dist ./dashboard/dist
 
 # Create data directory for SQLite DB
-RUN mkdir -p /app/data
+RUN mkdir -p /app/storage
 
 # Environment defaults
 ENV NODE_ENV=production
-ENV API_PORT=3001
+ENV XBOT_DB_PATH=/app/storage/banmao.db
+ENV HOST=0.0.0.0
+ENV API_PORT=3000
 
-EXPOSE 3001
+EXPOSE 3000
 
 # Health check
 HEALTHCHECK --interval=30s --timeout=5s --retries=3 --start-period=15s \
-    CMD curl -f http://localhost:3001/health || exit 1
+    CMD curl -f http://127.0.0.1:3000/health || exit 1
 
 CMD ["node", "index.js"]

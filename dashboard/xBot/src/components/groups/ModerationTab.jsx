@@ -48,7 +48,7 @@ export default function ModerationTab({ group, detail }) {
             ]);
             setModMembers(membersRes?.members || []);
             setModWarnings(warningsRes?.warnings || []);
-            if (detail?.settings) {
+            if (showLoading && detail?.settings) {
                 setModLocks({
                     lockLinks: !!detail.settings.lockLinks,
                     lockFiles: !!detail.settings.lockFiles,

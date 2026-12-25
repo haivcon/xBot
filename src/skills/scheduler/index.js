@@ -306,7 +306,7 @@ function schedulerT(lang, key, params = {}) {
 // ═══════════════════════════════════════════════════════
 async function getReliableLang(context) {
     try {
-        const { getLang } = require('../../../app/language');
+        const { getLang } = require('../../app/language');
         if (context?.msg) {
             return await getLang(context.msg) || context?.lang || 'vi';
         }

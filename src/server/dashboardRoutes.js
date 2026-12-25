@@ -5,6 +5,7 @@
  */
 
 const crypto = require('crypto');
+const executionPolicy = require('../core/executionPolicy');
 const { Router } = require('express');
 const db = require('../../db.js');
 const logger = require('../core/logger');
@@ -149,7 +150,7 @@ async function getUserRole(userId, username) {
 // ============================
 // Create Router
 // ============================
-function createDashboardRoutes({ avatarService = createTelegramAvatarService() } = {}) {
+function createDashboardRoutes({ sendGroupAlert, avatarService = createTelegramAvatarService() } = {}) {
     const router = Router();
 
     // Dashboard responses may contain auth or user data and must never be cached.
@@ -484,6 +485,11 @@ function createDashboardRoutes({ avatarService = createTelegramAvatarService() }
     // PROTECTED ROUTES
     // ==================
     router.use(authMiddleware);
+    router.use(require('../services/dashboardMetrics').countDashboardOperation);
+    router.get('/capabilities', (_req, res) => {
+        const { execution, priceAlertSchedulerRunning } = executionPolicy.getRuntimeCapabilities();
+        res.json({ execution, priceAlertSchedulerRunning });
+    });
 
     router.get('/user/avatar', async (req, res) => {
         try {
@@ -1188,8 +1194,8 @@ function createDashboardRoutes({ avatarService = createTelegramAvatarService() }
                 features: {
                     games: process.env.DISABLE_GAMES !== 'true',
                     ai: process.env.DISABLE_AI !== 'true',
-                    trading: process.env.DISABLE_TRADING !== 'true',
-                    priceAlerts: process.env.DISABLE_PRICE_ALERTS !== 'true',
+                    trading: !executionPolicy.isExecutionDisabled(),
+                    priceAlerts: executionPolicy.getPriceAlertSchedulerStatus().priceAlertSchedulerRunning,
                 },
             });
         } catch (err) {
@@ -1267,8 +1273,8 @@ function createDashboardRoutes({ avatarService = createTelegramAvatarService() }
                 features: {
                     games: process.env.DISABLE_GAMES !== 'true',
                     ai: process.env.DISABLE_AI !== 'true',
-                    trading: process.env.DISABLE_TRADING !== 'true',
-                    priceAlerts: process.env.DISABLE_PRICE_ALERTS !== 'true',
+                    trading: !executionPolicy.isExecutionDisabled(),
+                    priceAlerts: executionPolicy.getPriceAlertSchedulerStatus().priceAlertSchedulerRunning,
                 },
             });
         } catch (err) {
@@ -1381,56 +1387,6 @@ function createDashboardRoutes({ avatarService = createTelegramAvatarService() }
             const userId = req.dashboardUser.userId;
             const favorites = await db.getFavoriteTokens?.(userId) || [];
             res.json({ favorites });
-        } catch (err) {
-            res.status(500).json({ error: err.message });
-        }
-    });
-
-    // ==================
-    // PRICE ALERTS (Owner)
-    // ==================
-    router.get('/owner/alerts', ownerGuard, async (req, res) => {
-        try {
-            // List all price alert tokens across all chats (owner sees everything)
-            const alerts = await db.listPriceAlertTokens?.('__all__') || [];
-            res.json({ alerts });
-        } catch (err) {
-            res.status(500).json({ error: err.message });
-        }
-    });
-
-    router.post('/owner/alerts', ownerGuard, async (req, res) => {
-        try {
-            const { tokenAddress, tokenLabel, intervalSeconds, chatId } = req.body;
-            if (!tokenAddress || !tokenLabel) return res.status(400).json({ error: 'tokenAddress and tokenLabel required' });
-            const id = await db.upsertPriceAlertToken?.(chatId || '__dashboard__', {
-                tokenAddress, tokenLabel, tokenSymbol: tokenLabel, intervalSeconds: intervalSeconds || 300, enabled: true,
-            });
-            log.info(`Dashboard: Created price alert for ${tokenLabel} by ${req.dashboardUser.userId}`);
-            res.json({ success: true, id });
-        } catch (err) {
-            res.status(500).json({ error: err.message });
-        }
-    });
-
-    router.put('/owner/alerts/:id', ownerGuard, async (req, res) => {
-        try {
-            const { enabled, intervalSeconds, tokenLabel } = req.body;
-            const updates = {};
-            if (enabled !== undefined) updates.enabled = enabled;
-            if (intervalSeconds) updates.intervalSeconds = intervalSeconds;
-            if (tokenLabel) updates.tokenLabel = tokenLabel;
-            await db.updatePriceAlertToken?.('__all__', req.params.id, updates);
-            res.json({ success: true });
-        } catch (err) {
-            res.status(500).json({ error: err.message });
-        }
-    });
-
-    router.delete('/owner/alerts/:id', ownerGuard, async (req, res) => {
-        try {
-            await db.deletePriceAlertToken?.('__all__', req.params.id);
-            res.json({ success: true });
         } catch (err) {
             res.status(500).json({ error: err.message });
         }
@@ -2392,186 +2348,8 @@ function createDashboardRoutes({ avatarService = createTelegramAvatarService() }
     // USER GROUP: PRICE ALERTS
     // ==================
 
-    // List price alert tokens for a group
-    router.get('/user/groups/:chatId/price-alerts', userGroupGuard, async (req, res) => {
-        try {
-            const chatId = req.groupChatId;
-            const tokens = await db.listPriceAlertTokens(chatId);
-            const target = await db.getPriceAlertTarget(chatId);
-            // Enrich with title/media counts
-            const enriched = await Promise.all(tokens.map(async t => {
-                const [titleCount, mediaCount] = await Promise.all([
-                    db.countPriceAlertTitles(t.id, chatId).catch(() => 0),
-                    db.countPriceAlertMedia(t.id, chatId).catch(() => 0),
-                ]);
-                return { ...t, titleCount, mediaCount };
-            }));
-            res.json({ tokens: enriched, target });
-        } catch (err) {
-            res.status(500).json({ error: err.message });
-        }
-    });
+    require('./priceAlertRoutes')({ router, db, ownerGuard, userGroupGuard, log, logGroupActivity, sendGroupAlert });
 
-    // Add a new price alert token
-    router.post('/user/groups/:chatId/price-alerts', userGroupGuard, async (req, res) => {
-        try {
-            const chatId = req.groupChatId;
-            const { tokenAddress, tokenLabel, chainIndex, chainShortName, intervalSeconds } = req.body;
-            if (!tokenAddress) return res.status(400).json({ error: 'tokenAddress required' });
-            // Check limit (max 3 tokens per group)
-            const existing = await db.listPriceAlertTokens(chatId);
-            if (existing.length >= 3) return res.status(400).json({ error: 'Maximum 3 tokens per group' });
-            const token = await db.upsertPriceAlertToken(chatId, {
-                tokenAddress, tokenLabel, chainIndex: chainIndex || 196, chainShortName: chainShortName || 'xlayer', intervalSeconds: intervalSeconds || 3600,
-            });
-            log.info(`Dashboard: User ${req.dashboardUser.userId} added price alert token ${tokenAddress} in ${chatId}`);
-            logGroupActivity(chatId, 'price_alert_add', `Added token ${tokenLabel || tokenAddress}`, req.dashboardUser.userId);
-            res.json({ success: true, token });
-        } catch (err) {
-            res.status(500).json({ error: err.message });
-        }
-    });
-
-    // Set price alert target topic — MUST be before /:tokenId routes
-    router.put('/user/groups/:chatId/price-alerts/target', userGroupGuard, async (req, res) => {
-        try {
-            const chatId = req.groupChatId;
-            const { topicId } = req.body;
-            const target = await db.setPriceAlertTarget(chatId, topicId !== undefined ? topicId : null);
-            log.info(`Dashboard: User ${req.dashboardUser.userId} set price alert target in ${chatId} to topic ${topicId}`);
-            res.json({ success: true, target });
-        } catch (err) {
-            res.status(500).json({ error: err.message });
-        }
-    });
-
-    // Delete a custom title — MUST be before /:tokenId routes (has /titles/ static segment)
-    router.delete('/user/groups/:chatId/price-alerts/titles/:titleId', userGroupGuard, async (req, res) => {
-        try {
-            const deleted = await db.deletePriceAlertTitle(req.params.titleId);
-            if (!deleted) return res.status(404).json({ error: 'Title not found' });
-            res.json({ success: true });
-        } catch (err) {
-            res.status(500).json({ error: err.message });
-        }
-    });
-
-    // Update a price alert token
-    router.put('/user/groups/:chatId/price-alerts/:tokenId', userGroupGuard, async (req, res) => {
-        try {
-            const chatId = req.groupChatId;
-            const tokenId = req.params.tokenId;
-            const patch = req.body;
-            const token = await db.updatePriceAlertToken(chatId, tokenId, patch);
-            if (!token) return res.status(404).json({ error: 'Token not found' });
-            log.info(`Dashboard: User ${req.dashboardUser.userId} updated price alert token ${tokenId} in ${chatId}`);
-            logGroupActivity(chatId, 'price_alert_update', `Updated token #${tokenId}`, req.dashboardUser.userId);
-            res.json({ success: true, token });
-        } catch (err) {
-            res.status(500).json({ error: err.message });
-        }
-    });
-
-    // Delete a price alert token
-    router.delete('/user/groups/:chatId/price-alerts/:tokenId', userGroupGuard, async (req, res) => {
-        try {
-            const chatId = req.groupChatId;
-            const tokenId = req.params.tokenId;
-            const deleted = await db.deletePriceAlertToken(chatId, tokenId);
-            if (!deleted) return res.status(404).json({ error: 'Token not found' });
-            // Also clean up associated media and titles
-            await db.deleteAllPriceAlertMedia(tokenId, chatId).catch(() => {});
-            await db.deleteAllPriceAlertTitles(tokenId, chatId).catch(() => {});
-            log.info(`Dashboard: User ${req.dashboardUser.userId} deleted price alert token ${tokenId} in ${chatId}`);
-            logGroupActivity(chatId, 'price_alert_delete', `Deleted token #${tokenId}`, req.dashboardUser.userId);
-            res.json({ success: true });
-        } catch (err) {
-            res.status(500).json({ error: err.message });
-        }
-    });
-
-    // List custom titles for a token
-    router.get('/user/groups/:chatId/price-alerts/:tokenId/titles', userGroupGuard, async (req, res) => {
-        try {
-            const chatId = req.groupChatId;
-            const titles = await db.listPriceAlertTitles(req.params.tokenId, chatId);
-            res.json({ titles });
-        } catch (err) {
-            res.status(500).json({ error: err.message });
-        }
-    });
-
-    // Add a custom title
-    router.post('/user/groups/:chatId/price-alerts/:tokenId/titles', userGroupGuard, async (req, res) => {
-        try {
-            const chatId = req.groupChatId;
-            const { title } = req.body;
-            if (!title?.trim()) return res.status(400).json({ error: 'title required' });
-            const count = await db.countPriceAlertTitles(req.params.tokenId, chatId);
-            if (count >= 44) return res.status(400).json({ error: 'Maximum 44 titles' });
-            const result = await db.addPriceAlertTitle(req.params.tokenId, chatId, title.trim());
-            res.json({ success: true, title: result });
-        } catch (err) {
-            res.status(500).json({ error: err.message });
-        }
-    });
-
-    // Trigger immediate price alert send
-    router.post('/user/groups/:chatId/price-alerts/:tokenId/send-now', userGroupGuard, async (req, res) => {
-        try {
-            const chatId = req.groupChatId;
-            const tokenId = req.params.tokenId;
-            const token = await db.getPriceAlertToken(chatId, tokenId);
-            if (!token) return res.status(404).json({ error: 'Token not found' });
-            // Set nextRunAt to now so the scheduler picks it up immediately
-            await db.updatePriceAlertToken(chatId, tokenId, { nextRunAt: Date.now() - 1000 });
-            log.info(`Dashboard: User ${req.dashboardUser.userId} triggered send-now for token ${tokenId} in ${chatId}`);
-            logGroupActivity(chatId, 'price_alert_send', `Triggered immediate alert for token #${tokenId}`, req.dashboardUser.userId);
-            res.json({ success: true, message: 'Alert will be sent shortly' });
-        } catch (err) {
-            res.status(500).json({ error: err.message });
-        }
-    });
-
-    // List media for a token
-    router.get('/user/groups/:chatId/price-alerts/:tokenId/media', userGroupGuard, async (req, res) => {
-        try {
-            const media = await db.listPriceAlertMedia(req.params.tokenId, req.groupChatId);
-            res.json({ media });
-        } catch (err) {
-            res.status(500).json({ error: err.message });
-        }
-    });
-
-    // Add media attachment (fileId or URL)
-    router.post('/user/groups/:chatId/price-alerts/:tokenId/media', userGroupGuard, async (req, res) => {
-        try {
-            const chatId = req.groupChatId;
-            const { mediaType, fileId } = req.body;
-            if (!fileId?.trim()) return res.status(400).json({ error: 'fileId required' });
-            const count = await db.countPriceAlertMedia(req.params.tokenId, chatId);
-            if (count >= 44) return res.status(400).json({ error: 'Maximum 44 media items' });
-            const result = await db.addPriceAlertMedia(req.params.tokenId, chatId, mediaType || 'photo', fileId.trim());
-            res.json({ success: true, media: result });
-        } catch (err) {
-            res.status(500).json({ error: err.message });
-        }
-    });
-
-    // Delete a single media item — MUST be before /:tokenId routes
-    router.delete('/user/groups/:chatId/price-alerts/media/:mediaId', userGroupGuard, async (req, res) => {
-        try {
-            const deleted = await db.deletePriceAlertMedia(req.params.mediaId);
-            if (!deleted) return res.status(404).json({ error: 'Media not found' });
-            res.json({ success: true });
-        } catch (err) {
-            res.status(500).json({ error: err.message });
-        }
-    });
-
-    // ==================
-    // OWNER: BROADCAST TO ALL USERS (DM)
-    // ==================
     router.post('/owner/broadcast-users', ownerGuard, async (req, res) => {
         try {
             const { text } = req.body;
@@ -2598,122 +2376,6 @@ function createDashboardRoutes({ avatarService = createTelegramAvatarService() }
 
             log.info(`Dashboard: Broadcast to users sent to ${success}/${users.length} users by ${req.dashboardUser.userId}`);
             res.json({ success: true, sent: success, failed, total: users.length });
-        } catch (err) {
-            res.status(500).json({ error: err.message });
-        }
-    });
-
-    // ==========================================
-    // HACKATHON FEATURES API — Treasury / Tamagotchi
-    // ==========================================
-
-    // --- Treasury Governor ---
-    router.get('/treasury/status', async (req, res) => {
-        try {
-            const treasury = require('../features/treasuryGovernor');
-            const status = await treasury.getStatus();
-            res.json(status);
-        } catch (err) {
-            res.status(500).json({ error: err.message });
-        }
-    });
-
-    router.post('/treasury/start', ownerGuard, async (req, res) => {
-        try {
-            const treasury = require('../features/treasuryGovernor');
-            const { mode, notifyGroupId, maxActionPct, riskLevel } = req.body;
-            if (mode) await treasury.updateConfig({ mode });
-            if (notifyGroupId) await treasury.updateConfig({ notifyGroupId });
-            if (maxActionPct) await treasury.updateConfig({ maxActionPct: Math.min(10, Math.max(1, Number(maxActionPct))) });
-            if (riskLevel) await treasury.updateConfig({ riskLevel });
-            await treasury.updateConfig({ enabled: 1 });
-            const result = await treasury.startGovernor();
-            res.json(result);
-        } catch (err) {
-            res.status(500).json({ error: err.message });
-        }
-    });
-
-    router.post('/treasury/stop', ownerGuard, async (req, res) => {
-        try {
-            const treasury = require('../features/treasuryGovernor');
-            treasury.stopGovernor();
-            await treasury.updateConfig({ enabled: 0 });
-            res.json({ success: true });
-        } catch (err) {
-            res.status(500).json({ error: err.message });
-        }
-    });
-
-    router.post('/treasury/config', ownerGuard, async (req, res) => {
-        try {
-            const treasury = require('../features/treasuryGovernor');
-            await treasury.updateConfig(req.body);
-            const config = await treasury.getConfig();
-            res.json({ success: true, config });
-        } catch (err) {
-            res.status(500).json({ error: err.message });
-        }
-    });
-
-    router.post('/treasury/run-cycle', ownerGuard, async (req, res) => {
-        try {
-            const treasury = require('../features/treasuryGovernor');
-            await treasury.runCycle();
-            const status = await treasury.getStatus();
-            res.json({ success: true, lastCycle: status.lastCycle });
-        } catch (err) {
-            res.status(500).json({ error: err.message });
-        }
-    });
-
-
-    // --- Tamagotchi ---
-    router.get('/tamagotchi/status', async (req, res) => {
-        try {
-            const tamagotchi = require('../features/tamagotchi');
-            const status = await tamagotchi.getFullStatus();
-            res.json(status);
-        } catch (err) {
-            res.status(500).json({ error: err.message });
-        }
-    });
-
-    router.post('/tamagotchi/start', ownerGuard, async (req, res) => {
-        try {
-            const tamagotchi = require('../features/tamagotchi');
-            const result = await tamagotchi.startTamagotchi(req.body.groupId);
-            res.json(result);
-        } catch (err) {
-            res.status(500).json({ error: err.message });
-        }
-    });
-
-    router.post('/tamagotchi/stop', ownerGuard, async (req, res) => {
-        try {
-            const tamagotchi = require('../features/tamagotchi');
-            const result = tamagotchi.stopTamagotchi();
-            res.json(result);
-        } catch (err) {
-            res.status(500).json({ error: err.message });
-        }
-    });
-
-    router.post('/tamagotchi/interact', async (req, res) => {
-        try {
-            const tamagotchi = require('../features/tamagotchi');
-            const result = await tamagotchi.interact(req.body.action || 'pet');
-            res.json(result);
-        } catch (err) {
-            res.status(500).json({ error: err.message });
-        }
-    });
-
-    router.post('/tamagotchi/check-mood', async (req, res) => {
-        try {
-            const tamagotchi = require('../features/tamagotchi');
-            const result = await tamagotchi.checkMood();
-            res.json(result);
         } catch (err) {
             res.status(500).json({ error: err.message });
         }

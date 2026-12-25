@@ -216,7 +216,7 @@ describe('tenant-bound Telegram dashboard avatar', () => {
         expect(avatar).not.toMatch(/photo_url|[?&](?:token|userId)=/);
         const sites = [
             'components/layout/Header.jsx', 'components/layout/Sidebar.jsx',
-            'pages/user/ChatPage.jsx', 'pages/user/CommunityPage.jsx', 'pages/user/ProfilePage.jsx'
+            'pages/user/ChatPage.jsx', 'pages/user/CommunityPage.jsx'
         ];
         for (const relative of sites) {
             const source = fs.readFileSync(path.join(ROOT, 'dashboard/xBot/src', relative), 'utf8');

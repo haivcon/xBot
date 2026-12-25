@@ -295,14 +295,6 @@ class ApiClient {
         return this.get('/ai/history');
     }
 
-    compareChat(message, modelA, modelB) {
-        return this.request('/ai/chat/compare', {
-            method: 'POST',
-            body: JSON.stringify({ message, modelA, modelB }),
-            timeout: 120000,
-        });
-    }
-
     getChatMessages(conversationId) {
         return this.get(`/ai/history/${conversationId}`);
     }

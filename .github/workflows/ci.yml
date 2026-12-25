@@ -34,6 +34,10 @@ jobs:
         run: npm test -- --runInBand --no-coverage
       - name: Build dashboard
         run: npm --prefix dashboard run build
+      - name: Verify local dashboard startup and bundled assets
+        env:
+          XBOT_DB_PATH: ${{ runner.temp }}/xbot-ci.db
+        run: node dashboard/scripts/verify-provider-assets.mjs
       - name: Capture deterministic build timestamp
         id: build-metadata
         shell: bash

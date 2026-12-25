@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Shield, UserCheck, AlertTriangle, X, Loader2 } from 'lucide-react';
 import useToastStore from '@/stores/toastStore';
@@ -30,12 +30,14 @@ export default function WelcomeTab({ group, onRefresh }) {
     const toast = useToastStore();
     
     const [welcome, setWelcome] = useState({ enabled: false, timeLimitSeconds: 60, maxAttempts: 3, action: 'kick', questionWeights: { math: 50, physics: 0, chemistry: 0, okx: 25, crypto: 25 }, titleTemplate: '' });
-    const [welcomeLoading, setWelcomeLoading] = useState(false);
+    const [welcomeLoading, setWelcomeLoading] = useState(true);
+    const [loadFailed, setLoadFailed] = useState(false);
     const [savingWelcome, setSavingWelcome] = useState(false);
     const [lastSynced, setLastSynced] = useState(null);
-    const syncTimerRef = useRef(null);
+
 
     const loadWelcomeData = useCallback(async (showLoading = true) => {
+        setLoadFailed(false);
         if (showLoading) setWelcomeLoading(true);
         try {
             const r = await api.getUserGroupWelcome(group.chatId);
@@ -44,14 +46,12 @@ export default function WelcomeTab({ group, onRefresh }) {
                 return { ...data, _preview: prev._preview };
             });
             setLastSynced(Date.now());
-        } catch { /* silent */ }
+        } catch (error) { setLoadFailed(true); toast.error(error.message); }
         if (showLoading) setWelcomeLoading(false);
     }, [group.chatId]);
 
     useEffect(() => {
         loadWelcomeData(true);
-        syncTimerRef.current = setInterval(() => loadWelcomeData(false), 30_000);
-        return () => { if (syncTimerRef.current) clearInterval(syncTimerRef.current); };
     }, [loadWelcomeData]);
 
     const saveWelcomeSettings = async () => {
@@ -69,6 +69,10 @@ export default function WelcomeTab({ group, onRefresh }) {
 
     if (welcomeLoading) {
         return <div className="flex items-center justify-center py-8"><Loader2 size={20} className="animate-spin text-brand-400" /></div>;
+    }
+
+    if (loadFailed) {
+        return <button className="btn-secondary" onClick={() => loadWelcomeData(true)}>{t('dashboard.common.retry', 'Retry')}</button>;
     }
 
     const generatePreview = (activeTypes) => {

@@ -13,7 +13,6 @@ import {
     CalendarClock,
     BarChart3,
     Settings,
-    User,
     Wallet,
     X,
     Bot,
@@ -28,19 +27,13 @@ import {
     Sun,
     Moon,
     Shield,
-    Search,
     PieChart,
     Gamepad2,
 
     CalendarCheck,
-    Zap,
     Compass,
     ChevronRight,
     Sparkles,
-
-    Building2,
-    Cat,
-
 } from 'lucide-react';
 import useThemeStore from '@/stores/themeStore';
 
@@ -204,7 +197,6 @@ export default function Sidebar({ open, onClose }) {
                 { to: '/', icon: LayoutDashboard, label: t('dashboard.sidebar.home') },
                 { to: '/users', icon: Users, label: t('dashboard.sidebar.users') },
                 { to: '/groups', icon: MessageSquare, label: t('dashboard.sidebar.groups') },
-                { to: '/alerts', icon: Bell, label: t('dashboard.sidebar.alerts') },
                 { to: '/posts', icon: CalendarClock, label: t('dashboard.sidebar.posts') },
             ],
         },
@@ -234,8 +226,17 @@ export default function Sidebar({ open, onClose }) {
             label: t('dashboard.sidebar.groupFinance') || 'Assets & Trading',
             icon: Wallet,
             items: [
-                { to: '/my-space', icon: Sparkles, label: t('dashboard.sidebar.mySpace') || 'My Space' },
                 { to: '/wallets', icon: Wallet, label: t('dashboard.sidebar.wallets') },
+                { to: '/portfolio', icon: PieChart, label: t('dashboard.sidebar.portfolio', 'Portfolio') },
+                { to: '/history', icon: History, label: t('dashboard.sidebar.history', 'History') },
+            ],
+        },
+        {
+            key: 'markets',
+            label: t('dashboard.markets'),
+            icon: BarChart3,
+            items: [
+                { to: '/discovery', icon: Compass, label: t('dashboard.sidebar.discovery') },
                 { to: '/trading', icon: BarChart3, label: t('dashboard.sidebar.dexTrading') || 'DEX Trading' },
                 { to: '/okx-trading', icon: BarChart3, label: t('dashboard.sidebar.okxTrading') || 'OKX Trading' },
             ],
@@ -246,8 +247,6 @@ export default function Sidebar({ open, onClose }) {
             icon: Compass,
             items: [
                 { to: '/overview', icon: LayoutDashboard, label: t('dashboard.sidebar.home') },
-                { to: '/discovery', icon: Compass, label: t('dashboard.sidebar.discovery') },
-                { to: '/leaderboard', icon: Trophy, label: t('dashboard.sidebar.leaderboard') },
                 { to: '/alerts', icon: Bell, label: t('dashboard.sidebar.alerts') },
             ],
         },
@@ -256,6 +255,8 @@ export default function Sidebar({ open, onClose }) {
             label: t('dashboard.sidebar.groupCommunity') || 'Community & Fun',
             icon: Gamepad2,
             items: [
+                { to: '/my-space', icon: Sparkles, label: t('dashboard.sidebar.mySpace') },
+                { to: '/leaderboard', icon: Trophy, label: t('dashboard.sidebar.leaderboard') },
                 { to: '/my-groups', icon: MessageSquare, label: t('dashboard.sidebar.myGroups') || 'My Groups' },
                 { to: '/settings', icon: Settings, label: t('dashboard.sidebar.settings') },
             ],
@@ -263,7 +264,7 @@ export default function Sidebar({ open, onClose }) {
     ], [t]);
 
     const groups = isOwnerView()
-        ? [...ownerGroups, ...userGroups]
+        ? [...ownerGroups, ...userGroups.map(group => ({ ...group, items: group.items.filter(item => item.to !== '/overview') }))]
         : userGroups;
 
     return (

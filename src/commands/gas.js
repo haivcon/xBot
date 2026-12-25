@@ -1,14 +1,10 @@
 /**
  * /gas — Check gas prices via OnchainOS Gateway API
  */
-const { enforceBanForMessage, enforceOwnerCommandLimit } = require('../features/auth/utils');
 const logger = require('../core/logger');
 const log = logger.child('Gas');
-const { getLang, t } = require('../../i18n');
-const { sendReply } = require('../utils/chat');
-const { buildCloseKeyboard } = require('../utils/builders');
 const onchainos = require('../services/onchainos');
-const bot = require('../core/bot');
+
 
 const CHAIN_CONFIGS = [
     { index: '196', name: 'X Layer', emoji: '🔷' },
@@ -20,7 +16,9 @@ const CHAIN_CONFIGS = [
 
 module.exports = {
     command: /^\/gas(?:@[\w_]+)?(?:\s+(.+))?$/,
-    handler: async (msg, match) => {
+    handler: async (msg, match, deps) => {
+        const { bot, getLang, t, sendReply, buildCloseKeyboard,
+            enforceBanForMessage, enforceOwnerCommandLimit } = deps;
         if (await enforceBanForMessage(msg)) {
             return;
         }

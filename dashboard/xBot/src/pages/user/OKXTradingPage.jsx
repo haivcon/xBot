@@ -1,3 +1,4 @@
+import useExecution from '@/hooks/useExecution';
 import { useState, useEffect, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import api from '@/api/client';
@@ -152,7 +153,7 @@ function TickerList({ onSelect, selected }) {
 }
 
 /* ── Order Form ── */
-function OrderForm({ instId, hasKeys }) {
+function OrderForm({ execution, instId, hasKeys }) {
     const [side, setSide] = useState('buy');
     const [ordType, setOrdType] = useState('market');
     const [sz, setSz] = useState('');
@@ -231,7 +232,7 @@ function OrderForm({ instId, hasKeys }) {
                 </div>
             </div>
 
-            <button onClick={submit} disabled={loading || !sz}
+            <button onClick={submit} disabled={!execution || loading || !sz}
                 className={`w-full py-2.5 rounded-xl text-xs font-bold transition-colors ${side === 'buy'
                         ? 'bg-emerald-500/20 text-emerald-400 hover:bg-emerald-500/30'
                         : 'bg-red-500/20 text-red-400 hover:bg-red-500/30'
@@ -251,7 +252,7 @@ function OrderForm({ instId, hasKeys }) {
 }
 
 /* ── Open Orders ── */
-function OpenOrders({ hasKeys }) {
+function OpenOrders({ execution, hasKeys }) {
     const [orders, setOrders] = useState([]);
     const [loading, setLoading] = useState(true);
 
@@ -292,7 +293,7 @@ function OpenOrders({ hasKeys }) {
                                     <p className="text-xs text-surface-100">{o.instId}</p>
                                     <p className="text-[10px] text-surface-200/25">{o.ordType} · {o.sz} @ {o.px || 'MKT'}</p>
                                 </div>
-                                <button onClick={async () => {
+                                <button disabled={!execution} onClick={async () => {
                                     try { await api.cancelOkxOrder(o.instId, o.ordId); load(); } catch { }
                                 }} className="p-1 rounded hover:bg-red-500/10 text-surface-200/20 hover:text-red-400 transition-colors">
                                     <XIcon size={10} />
@@ -308,6 +309,7 @@ function OpenOrders({ hasKeys }) {
 
 /* ── Main OKX Trading Page ── */
 export default function OKXTradingPage() {
+    const execution = useExecution();
     const { t } = useTranslation();
     const [keyStatus, setKeyStatus] = useState(null);
     const [loading, setLoading] = useState(true);
@@ -336,6 +338,7 @@ export default function OKXTradingPage() {
 
     return (
         <div className="space-y-6 animate-fadeIn">
+            {execution === false && <p role="status" className="rounded-xl bg-amber-500/10 text-amber-400 text-sm p-3">{t('dashboard.readOnlyTrading')}</p>}
             {/* Header */}
             <div className="flex items-center justify-between">
                 <div>
@@ -369,8 +372,8 @@ export default function OKXTradingPage() {
 
                     {/* Center: Order form + Open orders */}
                     <div className="lg:col-span-1 space-y-4">
-                        <OrderForm instId={selectedPair} hasKeys={hasKeys} />
-                        <OpenOrders hasKeys={hasKeys} />
+                        <OrderForm execution={execution} instId={selectedPair} hasKeys={hasKeys} />
+                        <OpenOrders execution={execution} hasKeys={hasKeys} />
                     </div>
 
                     {/* Right: Balance */}

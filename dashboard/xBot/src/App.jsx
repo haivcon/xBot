@@ -3,10 +3,11 @@ import { Routes, Route, Navigate, useLocation, useNavigate } from 'react-router-
 import useAuthStore from '@/stores/authStore';
 import config from '@/config';
 import useThemeStore from '@/stores/themeStore';
-import Layout from '@/components/layout/Layout';
-import LoginModal from '@/components/LoginModal';
+const Layout = lazy(() => import('@/components/layout/Layout'));
+const LoginModal = lazy(() => import('@/components/LoginModal'));
 import ToastContainer from '@/components/ToastContainer';
-import ChatWidget from '@/components/ChatWidget';
+const ChatWidget = lazy(() => import('@/components/ChatWidget'));
+const PersonalAlerts = lazy(() => import('@/pages/user/PersonalAlerts'));
 import ErrorBoundary, { OfflineBanner } from '@/components/ErrorBoundary';
 import { PageSkeleton } from '@/components/Skeleton';
 import { setupBackButton, isTelegramMiniApp } from '@/utils/telegram';
@@ -28,11 +29,9 @@ const OKXTradingPage = lazy(() => import('@/pages/user/OKXTradingPage'));
 const TransferHistoryPage = lazy(() => import('@/pages/user/TransferHistoryPage'));
 const CommunityPage = lazy(() => import('@/pages/user/CommunityPage'));
 const AuditLogPage = lazy(() => import('@/pages/owner/AuditLogPage'));
-const TokenLookupPage = lazy(() => import('@/pages/user/TokenLookupPage'));
 const PortfolioPage = lazy(() => import('@/pages/user/PortfolioPage'));
 
 const CheckinAdminPage = lazy(() => import('@/pages/owner/CheckinAdminPage'));
-const MemeScannerPage = lazy(() => import('@/pages/user/MemeScannerPage'));
 const DiscoveryPage = lazy(() => import('@/pages/user/DiscoveryPage'));
 const UserGroupsPage = lazy(() => import('@/pages/user/UserGroupsPage'));
 const LandingPage = lazy(() => import('@/pages/LandingPage'));
@@ -99,7 +98,7 @@ export default function App() {
                 <Suspense fallback={null}>
                     <LandingPage onLogin={() => setShowLogin(true)} />
                 </Suspense>
-                <LoginModal open={showLogin} onClose={() => setShowLogin(false)} />
+                {showLogin && <Suspense fallback={<PageSkeleton />}><LoginModal open onClose={() => setShowLogin(false)} /></Suspense>}
                 <ToastContainer />
             </>
         );
@@ -111,18 +110,18 @@ export default function App() {
             <OfflineBanner />
             <ErrorBoundary>
             <Routes>
-                <Route path="/" element={<Layout />}>
+                <Route path="/" element={<Suspense fallback={<PageSkeleton />}><Layout /></Suspense>}>
                     {/* Owner Routes */}
                     {isOwnerView() ? (
                         <Route index element={<SuspenseWrapper><DashboardPage /></SuspenseWrapper>} />
                     ) : (
-                        <Route index element={<SuspenseWrapper><CommunityPage /></SuspenseWrapper>} />
+                        <Route index element={<Navigate replace to="/overview" />} />
                     )}
                     <Route path="overview" element={<SuspenseWrapper><DashboardPage /></SuspenseWrapper>} />
                     <Route path="users" element={isOwnerView() ? <SuspenseWrapper><UsersPage /></SuspenseWrapper> : <Navigate to="/" />} />
                     <Route path="groups" element={isOwnerView() ? <SuspenseWrapper><GroupsPage /></SuspenseWrapper> : <Navigate to="/" />} />
                     <Route path="analytics" element={<SuspenseWrapper><AnalyticsPage /></SuspenseWrapper>} />
-                    <Route path="alerts" element={<SuspenseWrapper><AlertsPage /></SuspenseWrapper>} />
+                    <Route path="alerts" element={<SuspenseWrapper>{isOwnerView() ? <AlertsPage /> : <PersonalAlerts />}</SuspenseWrapper>} />
                     <Route path="posts" element={isOwnerView() ? <SuspenseWrapper><PostsPage /></SuspenseWrapper> : <Navigate to="/" />} />
                     <Route path="config" element={isOwnerView() ? <SuspenseWrapper><ConfigPage /></SuspenseWrapper> : <Navigate to="/" />} />
                     {/* User Routes */}
@@ -154,7 +153,7 @@ export default function App() {
             </Routes>
             </ErrorBoundary>
             <ToastContainer />
-            <ChatWidget />
+            <Suspense fallback={null}><ChatWidget /></Suspense>
         </>
     );
 }

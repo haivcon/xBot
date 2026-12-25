@@ -9,7 +9,7 @@ const crypto = require('crypto');
 const ethers = require('ethers');
 
 // Database connection
-const db = new sqlite3.Database('banmao.db', (err) => {
+const db = new sqlite3.Database(process.env.XBOT_DB_PATH || 'banmao.db', (err) => {
     if (err) {
         console.error("[DB] Init error:", err.message);
         process.exit(1);

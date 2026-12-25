@@ -93,7 +93,10 @@ describe("tenant provider catalog capabilities", () => {
   });
 
   it("renders every catalog capability truthfully without persisting provider credentials", () => {
-    const settings = readRepo("dashboard/xBot/src/components/chat/NineRouterSettings.jsx");
+    const root = "dashboard/xBot/src/components/chat/";
+    const entry = readRepo(root + "NineRouterSettings.jsx");
+    expect(entry).toContain("import Providers from './nineRouter/Providers'");
+    const settings = [entry, readRepo(root + "nineRouter/Providers.jsx"), readRepo(root + "nineRouter/shared.jsx")].join("\n");
     expect(settings).toMatch(/catalog\.providers/);
     expect(settings).toMatch(/connection\?\.action\s*===\s*'api_key'/);
     expect(settings).toMatch(/provider:\s*provider\.id/);

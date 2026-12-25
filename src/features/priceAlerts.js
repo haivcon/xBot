@@ -1175,7 +1175,7 @@ function createPriceAlerts(deps) {
                             await bot.answerCallbackQuery(query.id, { text: t(callbackLang, 'price_media_invalid_id'), show_alert: true });
                             return true;
                         }
-                        await deletePriceAlertTitle(delTitleId);
+                        await deletePriceAlertTitle(delTitleId, targetChatId);
                         await bot.answerCallbackQuery(query.id, { text: t(callbackLang, 'price_title_deleted') });
 
                         // Refresh title menu (edit-in-place)
@@ -1425,7 +1425,7 @@ function createPriceAlerts(deps) {
                             await bot.answerCallbackQuery(query.id, { text: '❌ Invalid media ID', show_alert: true });
                             return true;
                         }
-                        await deletePriceAlertMedia(delMediaId);
+                        await deletePriceAlertMedia(delMediaId, targetChatId);
                         await bot.answerCallbackQuery(query.id, { text: t(callbackLang, 'price_media_deleted') });
 
                         // Refresh media menu (edit-in-place)
@@ -2119,7 +2119,9 @@ function createPriceAlerts(deps) {
                 throttleMs: PRICE_ALERT_RATE_LIMIT_MS,
                 mode: 'basic'
             });
-            if (snapshot) cacheTokenMeta(cacheKey, snapshot);
+            if (!snapshot && cached) snapshot = cached;
+            if (!snapshot) return { ...result, failureClass: 'upstream_fetch' };
+            if (snapshot !== cached) cacheTokenMeta(cacheKey, snapshot);
         } catch (error) {
             if (!cached) return { ...result, failureClass: 'upstream_fetch' };
             snapshot = cached;
@@ -2172,6 +2174,23 @@ function createPriceAlerts(deps) {
 
     const retryCooldowns = new Map();
     const retryCooldownMs = Math.max(1000, Number(deps.PRICE_ALERT_RETRY_COOLDOWN_MS) || 30000);
+    const pending = new Set();
+    async function deliverGroupAlert(token) {
+        const id = Number(token.id);
+        if (pending.has(id)) return { succeeded: 0, failureClass: 'busy' };
+        pending.add(id);
+        try {
+            const result = await sendPriceAlertNow(token);
+            if (result.succeeded > 0) {
+                retryCooldowns.delete(id);
+                await recordPriceAlertRun(id, token.intervalSeconds);
+            } else {
+                retryCooldowns.set(id, Date.now() + retryCooldownMs);
+                log.warn(`Price alert delivery degraded attempted=${result.attempted} succeeded=0 failed=${result.failed} class=${result.failureClass || (result.attempted ? 'delivery' : 'no_targets')}`);
+            }
+            return result;
+        } finally { pending.delete(id); }
+    }
     const runPriceSchedulerTick = async () => {
         const { isPriceAlertSchedulerEnabled } = require('../core/executionPolicy');
         if (!isPriceAlertSchedulerEnabled()) return { skipped: 'disabled' };
@@ -2181,14 +2200,7 @@ function createPriceAlerts(deps) {
             for (const token of due) {
                 const tokenKey = Number(token.id);
                 if ((retryCooldowns.get(tokenKey) || 0) > now) continue;
-                const result = await sendPriceAlertNow(token);
-                if (result.succeeded > 0) {
-                    retryCooldowns.delete(tokenKey);
-                    await recordPriceAlertRun(token.id, token.intervalSeconds);
-                } else {
-                    retryCooldowns.set(tokenKey, now + retryCooldownMs);
-                    log.warn(`Price alert delivery degraded attempted=${result.attempted} succeeded=0 failed=${result.failed} class=${result.failureClass || (result.attempted ? 'delivery' : 'no_targets')}`);
-                }
+                await deliverGroupAlert(token);
                 await delay(PRICE_ALERT_RATE_LIMIT_MS);
             }
             return { processed: due.length };
@@ -2208,7 +2220,16 @@ function createPriceAlerts(deps) {
             return false;
         }
         if (priceSchedulerTimer) clearInterval(priceSchedulerTimer);
-        const tick = () => runPriceSchedulerTick().catch(() => log.error('Price alert scheduler tick failed class=unexpected'));
+        let busy = false;
+        const tick = async () => {
+            if (busy) return;
+            busy = true;
+            try {
+                const tasks = [runPriceSchedulerTick(), deps.pollThresholds?.()];
+                const results = await Promise.allSettled(tasks);
+                if (results.some(r => r.status === 'rejected')) log.error('Price alert scheduler tick failed');
+            } finally { busy = false; }
+        };
         tick();
         priceSchedulerTimer = setInterval(tick, PRICE_ALERT_POLL_INTERVAL_MS);
         if (typeof priceSchedulerTimer.unref === 'function') priceSchedulerTimer.unref();
@@ -2223,6 +2244,7 @@ function createPriceAlerts(deps) {
         handlePriceWizardMessage,
         sendPriceAdminMenu,
         sendPriceAlertNow,
+        deliverGroupAlert,
         runPriceSchedulerTick,
         startPriceAlertScheduler,
         getPriceAlertSchedulerStatus,

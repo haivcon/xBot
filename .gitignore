@@ -33,6 +33,7 @@ services/nine-router-sidecar/tests/integration/*
 !services/nine-router-sidecar/tests/unit/dashboard-guard.test.js
 !services/nine-router-sidecar/tests/unit/force-stream-config.test.js
 !services/nine-router-sidecar/tests/unit/provider-catalog-capabilities.test.js
+!services/nine-router-sidecar/tests/unit/provider-icon-parity.test.js
 !services/nine-router-sidecar/tests/unit/tenant-authoritative-models.test.js
 !services/nine-router-sidecar/tests/unit/antigravity-oauth-client.test.js
 !services/nine-router-sidecar/tests/unit/public-oauth-redirect.test.js
@@ -68,22 +69,7 @@ dashboard/*.local
 xbot-check/
 1/
 .hermes
-__tests__
-__tests__
-# Keep safe-mode regression tests in deployable source packages.
-!__tests__/
-__tests__/*
-!__tests__/publicDashboardHardening.test.js
-!__tests__/xbotRepositorySurface.test.js
-!__tests__/dashboardAssetPaths.test.js
-!__tests__/executionPolicy.test.js
-!__tests__/executionBoundaries.test.js
-!__tests__/executionRoutes.test.js
-!__tests__/nineRouterOAuthRedirect.test.js
-!__tests__/nineRouterOAuthHttpIntegration.test.js
-!__tests__/telegramChatAiFramework.test.js
-!__tests__/dashboardTelegramAvatar.test.js
-!__tests__/readinessReleaseManifest.test.js
+# Track all regression tests.
 /release-manifest.json
 
 # ─── Logs ───

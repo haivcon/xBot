@@ -1,6 +1,6 @@
 import { NavLink, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { LayoutDashboard, MessageSquare, Wallet, BarChart3, Sparkles } from 'lucide-react';
+import { LayoutDashboard, MessageSquare, Wallet, BarChart3, Bell } from 'lucide-react';
 
 /**
  * MobileBottomNav — fixed bottom tab bar for mobile devices.
@@ -15,7 +15,7 @@ export default function MobileBottomNav() {
 
     const tabs = [
         { to: '/overview', icon: LayoutDashboard, label: t('dashboard.sidebar.home', 'Home') },
-        { to: '/my-space', icon: Sparkles, label: t('dashboard.sidebar.mySpace', 'Space') },
+        { to: '/alerts', icon: Bell, label: t('dashboard.sidebar.alerts', 'Alerts') },
         { to: '/chat', icon: MessageSquare, label: t('dashboard.sidebar.aiChat', 'Chat') },
         { to: '/wallets', icon: Wallet, label: t('dashboard.sidebar.wallets', 'Wallets') },
         { to: '/trading', icon: BarChart3, label: t('dashboard.sidebar.dexTrading', 'Trade') },
@@ -29,7 +29,7 @@ export default function MobileBottomNav() {
         >
             <div className="flex items-center justify-around h-14 max-w-lg mx-auto px-1">
                 {tabs.map(({ to, icon: Icon, label }) => {
-                    const isActive = location.pathname === to || (to !== '/' && location.pathname.startsWith(to));
+                    const isActive = (location.pathname === '/' && to === '/overview') || location.pathname === to || (to !== '/' && location.pathname.startsWith(to));
                     return (
                         <NavLink
                             key={to}

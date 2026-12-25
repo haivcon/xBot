@@ -1,20 +1,16 @@
 /**
  * /portfolio — View wallet portfolio via OnchainOS Wallet API
  */
-const { enforceBanForMessage, enforceOwnerCommandLimit } = require('../features/auth/utils');
 const logger = require('../core/logger');
 const log = logger.child('Portfolio');
-const { getLang, t } = require('../../i18n');
-const db = require('../../db.js');
-const { sendReply, buildThreadedOptions } = require('../utils/chat');
-const { buildCloseKeyboard } = require('../utils/builders');
-const { shortenAddress } = require('../utils/web3');
 const onchainos = require('../services/onchainos');
-const bot = require('../core/bot');
+
 
 module.exports = {
     command: /^\/portfolio(?:@[\w_]+)?(?:\s+(0x[a-fA-F0-9]{40}))?$/,
-    handler: async (msg, match) => {
+    handler: async (msg, match, deps) => {
+        const { bot, db, getLang, t, sendReply, buildCloseKeyboard, shortenAddress,
+            enforceBanForMessage, enforceOwnerCommandLimit } = deps;
         if (await enforceBanForMessage(msg)) {
             return;
         }
@@ -55,6 +51,7 @@ module.exports = {
                 onchainos.getWalletBalances(address, chains).catch(() => null)
             ]);
 
+            if (!totalValueData && !balancesData) throw new Error('Portfolio unavailable');
             const shortAddr = shortenAddress(address);
             const parts = [];
             parts.push(`💼 *${t(lang, 'portfolio_title')}*`);
@@ -73,15 +70,15 @@ module.exports = {
                     const sorted = [...tokenAssets]
                         .map((token) => ({
                             ...token,
-                            usdValue: Number(token.tokenPrice || 0) * Number(token.holdingAmount || 0)
+                            usdValue: Number(token.tokenPrice || 0) * Number(token.holdingAmount ?? token.balance ?? 0)
                         }))
                         .sort((a, b) => b.usdValue - a.usdValue);
 
                     const top10 = sorted.slice(0, 10);
                     parts.push(`\n📊 ${t(lang, 'portfolio_holdings')}:`);
                     for (const token of top10) {
-                        const symbol = token.tokenSymbol || '?';
-                        const amount = Number(token.holdingAmount || 0);
+                        const symbol = token.tokenSymbol || token.symbol || '?';
+                        const amount = Number(token.holdingAmount ?? token.balance ?? 0);
                         const price = Number(token.tokenPrice || 0);
                         const value = token.usdValue;
                         const amountStr = amount < 1 ? amount.toFixed(6) : amount < 1000 ? amount.toFixed(4) : amount.toLocaleString('en-US', { maximumFractionDigits: 2 });

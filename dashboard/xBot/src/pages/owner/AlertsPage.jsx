@@ -1,30 +1,36 @@
 import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
+import useToastStore from '@/stores/toastStore';
 import api from '@/api/client';
 import CustomSelect from '@/components/ui/CustomSelect';
 import { Bell, Plus, Trash2, ToggleLeft, ToggleRight, RefreshCw, Clock, Hash } from 'lucide-react';
 
 export default function AlertsPage() {
     const { t } = useTranslation();
+    const toast = useToastStore();
+    const [groups, setGroups] = useState([]);
+    const [running, setRunning] = useState(false);
     const [alerts, setAlerts] = useState([]);
     const [loading, setLoading] = useState(true);
     const [showAdd, setShowAdd] = useState(false);
-    const [newToken, setNewToken] = useState({ tokenAddress: '', tokenLabel: '', intervalSeconds: 300 });
+    const [newToken, setNewToken] = useState({ chatId: '', tokenAddress: '', tokenLabel: '', intervalSeconds: 300 });
 
     const fetchAlerts = async () => {
         try {
             setLoading(true);
             const data = await api.get('/owner/alerts');
+            setGroups(data.groups || []);
+            setRunning(Boolean(data.running));
             setAlerts(data.alerts || []);
-        } catch { /* handled */ } finally { setLoading(false); }
+        } catch (error) { toast.error(error.message); } finally { setLoading(false); }
     };
 
     useEffect(() => { fetchAlerts(); }, []);
 
     const handleAdd = async () => {
-        if (!newToken.tokenAddress || !newToken.tokenLabel) return;
+        if (!newToken.chatId || !newToken.tokenAddress || !newToken.tokenLabel) return;
         await api.post('/owner/alerts', newToken);
-        setNewToken({ tokenAddress: '', tokenLabel: '', intervalSeconds: 300 });
+        setNewToken({ chatId: '', tokenAddress: '', tokenLabel: '', intervalSeconds: 300 });
         setShowAdd(false);
         fetchAlerts();
     };
@@ -59,10 +65,20 @@ export default function AlertsPage() {
                 </div>
             </div>
 
+            {!running && <p role="status" className="text-amber-400 text-sm">{t('dashboard.alertsOffline', 'Automatic delivery is off.')}</p>}
             {/* Add form */}
             {showAdd && (
                 <div className="glass-card p-5 space-y-4 animate-fade-in">
-                    <h3 className="font-semibold text-surface-100">Add Price Alert Token</h3>
+                    <h3 className="font-semibold text-surface-100">X Layer · {t('dashboard.sidebar.alerts')}</h3>
+                    <select className="input-field" value={newToken.chatId} aria-label={t('dashboard.sidebar.groups')}
+                        onChange={e => setNewToken(p => ({ ...p, useMainChat: false, chatId: e.target.value }))}>
+                        <option value="">{t('dashboard.sidebar.groups')}</option>
+                        {groups.map(g => <option key={g.chatId} value={g.chatId}>{g.title} ({g.chatId})</option>)}
+                    </select>
+                    <label className="flex gap-2 items-center text-sm">
+                        <input type="checkbox" checked={!!newToken.useMainChat} onChange={e => setNewToken(p => ({ ...p, useMainChat: e.target.checked }))} />
+                        {t('dashboard.mainChatFallback')}
+                    </label>
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                         <div>
                             <label className="text-xs text-surface-200/50 mb-1 block">Token Label</label>
@@ -95,7 +111,7 @@ export default function AlertsPage() {
                         </div>
                     </div>
                     <div className="flex gap-2">
-                        <button onClick={handleAdd} className="btn-primary !py-2 !text-sm">{t('dashboard.common.save')}</button>
+                        <button disabled={!newToken.chatId || !newToken.tokenAddress.trim() || !newToken.tokenLabel.trim()} onClick={() => handleAdd().catch(e => toast.error(e.message))} className="btn-primary !py-2 !text-sm">{t('dashboard.common.save')}</button>
                         <button onClick={() => setShowAdd(false)} className="btn-secondary !py-2 !text-sm">{t('dashboard.common.cancel')}</button>
                     </div>
                 </div>
@@ -149,12 +165,12 @@ export default function AlertsPage() {
                                 alerts.map(a => (
                                     <tr key={a.id} className="table-row">
                                         <td className="px-5 py-3">
-                                            <span className="font-semibold text-surface-100">{a.tokenLabel || a.tokenSymbol || '?'}</span>
+                                            <span className="font-semibold text-surface-100">{a.tokenLabel || a.tokenSymbol || '?'}</span><div className="text-xs">{a.chatId}</div>
                                         </td>
                                         <td className="px-5 py-3 font-mono text-xs text-surface-200/60 max-w-[200px] truncate">{a.tokenAddress}</td>
                                         <td className="px-5 py-3 text-surface-200/60">{formatInterval(a.intervalSeconds)}</td>
                                         <td className="px-5 py-3">
-                                            <button onClick={() => handleToggle(a)} className="transition-colors">
+                                            <button onClick={() => handleToggle(a).catch(e => toast.error(e.message))} className="transition-colors">
                                                 {a.enabled ? (
                                                     <span className="badge-success">{t('dashboard.common.enabled')}</span>
                                                 ) : (
@@ -163,7 +179,7 @@ export default function AlertsPage() {
                                             </button>
                                         </td>
                                         <td className="px-5 py-3 text-right">
-                                            <button onClick={() => handleDelete(a.id)} className="p-1.5 rounded-lg hover:bg-red-500/10 text-surface-200/40 hover:text-red-400 transition-colors">
+                                            <button onClick={() => handleDelete(a.id).catch(e => toast.error(e.message))} className="p-1.5 rounded-lg hover:bg-red-500/10 text-surface-200/40 hover:text-red-400 transition-colors">
                                                 <Trash2 size={14} />
                                             </button>
                                         </td>

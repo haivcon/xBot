@@ -13,9 +13,6 @@ const tradingTools = require('./onchain/tradingTools');
 const marketTools = require('./onchain/marketTools');
 const defiTools = require('./onchain/defiTools');
 const agenticWalletTools = require('./onchain/agenticWalletTools');
-const treasuryTools = require('./onchain/treasuryTools');
-
-const tamagotchiTools = require('./onchain/tamagotchiTools');
 
 const toolHandlers = {
     ...walletTools,
@@ -23,8 +20,6 @@ const toolHandlers = {
     ...marketTools,
     ...defiTools,
     ...agenticWalletTools,
-    ...treasuryTools,
-    ...tamagotchiTools
 };
 
 // ═══════════════════════════════════════════════════════

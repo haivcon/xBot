@@ -35,6 +35,14 @@ function mapPriceAlertRow(row) {
 // PRICE ALERT TOKENS
 // ========================================================================
 
+async function listAllPriceAlertTokens() {
+    return (await dbAll('SELECT * FROM price_alert_tokens ORDER BY createdAt DESC')).map(mapPriceAlertRow);
+}
+
+async function findPriceAlertById(id) {
+    return mapPriceAlertRow(await dbGet('SELECT * FROM price_alert_tokens WHERE id = ?', [id]));
+}
+
 async function listPriceAlertTokens(chatId) {
     if (!chatId) return [];
     const rows = await dbAll('SELECT * FROM price_alert_tokens WHERE chatId = ? ORDER BY createdAt ASC', [chatId.toString()]);
@@ -110,10 +118,14 @@ async function deletePriceAlertToken(chatId, tokenId) {
     return Boolean(result?.changes);
 }
 
-async function listDuePriceAlertTokens(limit = 10, nowMs = null) {
+async function listDuePriceAlertTokens(limit = 10, nowMs = Date.now()) {
     const now = Number.isFinite(Number(nowMs)) ? Number(nowMs) : Date.now();
     const safeLimit = Math.max(1, Math.min(Number(limit) || 10, 100));
-    const rows = await dbAll('SELECT * FROM price_alert_tokens WHERE enabled = 1 AND (nextRunAt IS NULL OR nextRunAt <= ?) ORDER BY COALESCE(nextRunAt, 0) ASC LIMIT ?', [now, safeLimit]);
+    const rows = await dbAll(
+        "SELECT * FROM price_alert_tokens WHERE enabled = 1 AND chatId NOT IN ('__dashboard__', '__all__') " +
+        "AND (nextRunAt IS NULL OR nextRunAt <= ?) ORDER BY COALESCE(nextRunAt, 0) ASC, id ASC LIMIT ?",
+        [now, safeLimit]
+    );
     return rows.map(mapPriceAlertRow);
 }
 
@@ -210,9 +222,9 @@ async function listPriceAlertMedia(tokenId, chatId) {
     return rows.map(mapPriceAlertMediaRow);
 }
 
-async function deletePriceAlertMedia(mediaId) {
-    if (!mediaId) return false;
-    const result = await dbRun('DELETE FROM price_alert_media WHERE id = ?', [mediaId]);
+async function deletePriceAlertMedia(mediaId, chatId) {
+    if (!mediaId || !chatId) return false;
+    const result = await dbRun('DELETE FROM price_alert_media WHERE id = ? AND chatId = ?', [mediaId, String(chatId)]);
     return Boolean(result?.changes);
 }
 
@@ -272,9 +284,9 @@ async function listPriceAlertTitles(tokenId, chatId) {
     return rows.map(mapPriceAlertTitleRow);
 }
 
-async function deletePriceAlertTitle(titleId) {
-    if (!titleId) return false;
-    const result = await dbRun('DELETE FROM price_alert_titles WHERE id = ?', [titleId]);
+async function deletePriceAlertTitle(titleId, chatId) {
+    if (!titleId || !chatId) return false;
+    const result = await dbRun('DELETE FROM price_alert_titles WHERE id = ? AND chatId = ?', [titleId, String(chatId)]);
     return Boolean(result?.changes);
 }
 
@@ -298,6 +310,8 @@ async function countPriceAlertTitles(tokenId, chatId) {
 
 module.exports = {
     mapPriceAlertRow,
+    listAllPriceAlertTokens,
+    findPriceAlertById,
     listPriceAlertTokens,
     getPriceAlertToken,
     upsertPriceAlertToken,

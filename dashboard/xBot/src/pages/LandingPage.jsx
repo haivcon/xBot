@@ -381,23 +381,6 @@ const InteractiveEcosystem = ({ features, pages, onLogin, isDark, t }) => {
 };
 
 
-/* ── Animated counter ── */
-function AnimatedNumber({ target, duration = 1200, suffix = '' }) {
-    const [val, setVal] = useState(0);
-    useEffect(() => {
-        if (target == null || target === 0) { setVal(0); return; }
-        let start = 0;
-        const step = Math.max(1, Math.ceil(target / (duration / 16)));
-        const iv = setInterval(() => {
-            start += step;
-            if (start >= target) { setVal(target); clearInterval(iv); }
-            else setVal(start);
-        }, 16);
-        return () => clearInterval(iv);
-    }, [target, duration]);
-    return <span>{val.toLocaleString()}{suffix}</span>;
-}
-
 /* ── Floating orb component ── */
 function FloatingOrb({ className, delay = 0 }) {
     return (
@@ -440,16 +423,7 @@ export default function LandingPage({ onLogin }) {
                 if (healthRes || botInfoRes) {
                     setLiveStats({
                         status: healthRes?.status || 'unknown',
-                        uptime: healthRes?.uptimeSeconds || null,
-                        memory: healthRes?.memory?.rss || null,
-                        heapUsed: healthRes?.memory?.heapUsed || null,
-                        eventLoopLag: healthRes?.eventLoopLagMs || null,
-                        db: healthRes?.db || null,
-                        version: healthRes?.version || null,
-                        node: healthRes?.node || null,
                         botUsername: botInfoRes?.botUsername || null,
-                        communities: botInfoRes?.communities || [],
-                        tokens: botInfoRes?.tokens || [],
                     });
                 }
             } catch { /* ignore */ }
@@ -460,17 +434,6 @@ export default function LandingPage({ onLogin }) {
         const iv = setInterval(fetchStats, 30000);
         return () => { cancelled = true; clearInterval(iv); };
     }, []);
-
-    // Format uptime
-    const formatUptime = (seconds) => {
-        if (!seconds) return '—';
-        const d = Math.floor(seconds / 86400);
-        const h = Math.floor((seconds % 86400) / 3600);
-        const m = Math.floor((seconds % 3600) / 60);
-        if (d > 0) return `${d}d ${h}h`;
-        if (h > 0) return `${h}h ${m}m`;
-        return `${m}m`;
-    };
 
     const features = [
         { icon: Shield, title: t('dashboard.landing.featAccess'), desc: t('dashboard.landing.featAccessDesc'), gradient: 'from-blue-500 to-indigo-600', glow: 'shadow-blue-500/20' },
@@ -501,7 +464,6 @@ export default function LandingPage({ onLogin }) {
 
         // User Pages
         { name: t('dashboard.sidebar.aiChat') || 'AI Chat', desc: t('dashboard.landing.pageAiChatDesc'), owner: false },
-        { name: t('dashboard.sidebar.aiMemory') || 'AI Memory', desc: t('dashboard.landing.pageAiMemoryDesc'), owner: false },
 
         { name: t('dashboard.sidebar.mySpace') || 'My Space', desc: t('dashboard.landing.pageMySpaceDesc'), owner: false },
         { name: t('dashboard.sidebar.wallets') || 'Wallets', desc: t('dashboard.landing.pageWalletsDesc'), owner: false },
@@ -523,21 +485,6 @@ export default function LandingPage({ onLogin }) {
             value: liveStats.status === 'ok' ? t('dashboard.status.online') : (liveStats.status || '—'),
             color: liveStats.status === 'ok' ? 'emerald' : 'amber',
             dot: liveStats.status === 'ok',
-        },
-        {
-            label: t('dashboard.status.uptime'),
-            value: formatUptime(liveStats.uptime),
-            color: 'brand',
-        },
-        {
-            label: t('dashboard.status.memory'),
-            value: liveStats.memory || '—',
-            color: 'cyan',
-        },
-        {
-            label: t('dashboard.status.eventLoop'),
-            value: liveStats.eventLoopLag != null ? `${liveStats.eventLoopLag}ms` : '—',
-            color: (liveStats.eventLoopLag || 0) > 50 ? 'rose' : 'emerald',
         },
     ] : null;
 
@@ -745,7 +692,7 @@ export default function LandingPage({ onLogin }) {
                                 </div>
                             ) : statCards ? (
                                 <>
-                                    <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
+                                    <div className="grid grid-cols-1 gap-3 mb-6">
                                         {statCards.map((s, i) => (
                                             <div key={i} className={`p-4 rounded-xl border ${
                                                 isDark ? 'bg-white/[0.03] border-white/5' : 'bg-black/[0.02] border-black/5'
@@ -761,143 +708,6 @@ export default function LandingPage({ onLogin }) {
                                         ))}
                                     </div>
 
-                                    {/* Additional info row */}
-                                    <div className={`flex flex-wrap items-center gap-4 text-[11px] ${isDark ? 'text-surface-200/30' : 'text-surface-700/30'}`}>
-                                        {liveStats?.version && (
-                                            <span className="flex items-center gap-1.5">
-                                                <span className={`px-1.5 py-0.5 rounded-md text-[10px] font-mono ${isDark ? 'bg-white/[0.04]' : 'bg-black/[0.04]'}`}>v{liveStats.version}</span>
-                                            </span>
-                                        )}
-                                        {liveStats?.node && (
-                                            <span className="flex items-center gap-1.5">
-                                                Node.js <span className="font-mono">{liveStats.node}</span>
-                                            </span>
-                                        )}
-                                        {liveStats?.db && (
-                                            <span className="flex items-center gap-1.5">
-                                                DB: <span className={liveStats.db === 'ok' ? 'text-emerald-400' : 'text-amber-400'}>{liveStats.db === 'ok' ? '✓ OK' : '✗ Error'}</span>
-                                            </span>
-                                        )}
-                                        {liveStats?.heapUsed && (
-                                            <span className="flex items-center gap-1.5">
-                                                Heap: <span className="font-mono">{liveStats.heapUsed}</span>
-                                            </span>
-                                        )}
-                                        <span className="ml-auto flex items-center gap-1.5">
-                                            <span className="w-1.5 h-1.5 rounded-full bg-brand-400 animate-pulse" />
-                                            Auto-refresh 30s
-                                        </span>
-                                    </div>
-
-                                    {/* Onchain ecosystem status */}
-                                    {(liveStats?.tokens?.length > 0 || liveStats?.communities?.length > 0) && (
-                                        <div className={`mt-6 pt-6 border-t ${isDark ? 'border-white/5' : 'border-black/5'} grid grid-cols-1 md:grid-cols-2 gap-8`}>
-                                            {/* Left: Tokens */}
-                                            {liveStats?.tokens && liveStats.tokens.length > 0 && (
-                                                <div className="w-full">
-                                                    <div className="flex items-center gap-2 mb-4 animate-fade-in-up" style={{ animationDelay: '0.1s' }}>
-                                                        <TrendingUp size={16} className={isDark ? 'text-amber-400' : 'text-amber-500'} />
-                                                        <h4 className={`text-xs font-bold uppercase tracking-widest ${isDark ? 'text-surface-200' : 'text-surface-800'}`}>{t('dashboard.landing.ecosystemTokens', 'XLayer Ecosystem Tokens')}</h4>
-                                                    </div>
-                                                    <div className="flex flex-col gap-3 animate-fade-in-up" style={{ animationDelay: '0.2s' }}>
-                                                        {liveStats.tokens.map((tItem, i) => (
-                                                            <div key={i} className={`flex items-center gap-3 px-4 py-3 rounded-xl border transition-colors ${
-                                                                isDark ? 'bg-white/[0.02] border-white/5 hover:bg-white/[0.05]' : 'bg-black/[0.02] border-black/5 hover:bg-black/[0.04]'
-                                                            }`}>
-                                                                {tItem.logoUrl ? (
-                                                                    <img src={tItem.logoUrl} alt={tItem.symbol} className="w-10 h-10 rounded-full object-cover border border-white/5 bg-black" />
-                                                                ) : (
-                                                                    <div className={`w-10 h-10 rounded-full flex items-center justify-center font-bold text-xs border ${isDark ? 'border-white/5 bg-white/5 text-white' : 'border-black/5 bg-black/5 text-black'}`}>
-                                                                        {tItem.symbol.slice(0,2)}
-                                                                    </div>
-                                                                )}
-                                                                <div className="flex-1 min-w-0">
-                                                                    <p className={`text-sm font-bold truncate ${isDark ? 'text-surface-100' : 'text-surface-900'}`}>${tItem.symbol}</p>
-                                                                    <div className="flex items-center gap-1.5 mt-0.5">
-                                                                        <p className={`text-[10px] font-medium font-mono truncate opacity-60`} title={tItem.address}>{tItem.address.slice(0, 6)}...{tItem.address.slice(-4)}</p>
-                                                                        <button onClick={() => {
-                                                                            navigator.clipboard.writeText(tItem.address);
-                                                                            const toast = document.createElement('div');
-                                                                            toast.innerText = 'Copied!';
-                                                                            toast.className = 'fixed bottom-4 left-1/2 -translate-x-1/2 bg-brand-500 text-white px-3 py-1 text-xs rounded-full shadow-lg z-50 animate-fade-in-up';
-                                                                            document.body.appendChild(toast);
-                                                                            setTimeout(() => toast.remove(), 2000);
-                                                                        }} className="text-surface-400 hover:text-brand-400 transition-colors" title="Copy Address">
-                                                                            <Copy size={12} />
-                                                                        </button>
-                                                                        <a href={`https://www.okx.com/web3/explorer/xlayer/token/${tItem.address}`} target="_blank" rel="noopener noreferrer" className="text-surface-400 hover:text-cyan-400 transition-colors" title="OKX Web3 Explorer">
-                                                                            <ExternalLink size={12} />
-                                                                        </a>
-                                                                    </div>
-                                                                </div>
-                                                                <div className="text-right">
-                                                                    <p className={`text-sm font-bold font-mono ${isDark ? 'text-white' : 'text-surface-900'}`}>${Number(tItem.price).toFixed(6)}</p>
-                                                                    <div className={`inline-flex items-center gap-0.5 text-[10px] font-bold px-1.5 py-0.5 rounded-md mt-0.5 ${Number(tItem.priceChange24h) >= 0 ? 'bg-emerald-500/10 text-emerald-400' : 'bg-rose-500/10 text-rose-400'}`}>
-                                                                        {Number(tItem.priceChange24h) >= 0 ? '+' : ''}{Number(tItem.priceChange24h * 100).toFixed(2)}%
-                                                                    </div>
-                                                                </div>
-                                                            </div>
-                                                        ))}
-                                                    </div>
-                                                </div>
-                                            )}
-
-                                            {/* Right: Communities */}
-                                            {liveStats?.communities && liveStats.communities.length > 0 && (
-                                                <div className="w-full">
-                                                    <div className="flex items-center gap-2 mb-4 animate-fade-in-up" style={{ animationDelay: '0.1s' }}>
-                                                        <Users size={16} className={isDark ? 'text-brand-400' : 'text-brand-500'} />
-                                                        <h4 className={`text-xs font-bold uppercase tracking-widest ${isDark ? 'text-surface-200' : 'text-surface-800'}`}>{t('dashboard.landing.registeredCommunities', 'Registered Communities')}</h4>
-                                                        <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${isDark ? 'bg-brand-500/20 text-brand-400' : 'bg-brand-50 text-brand-600'}`}>
-                                                            {liveStats.communities.length}
-                                                        </span>
-                                                    </div>
-                                                    <div className="flex flex-col gap-3 max-h-[220px] overflow-y-auto custom-scrollbar pr-2 animate-fade-in-up pb-2" style={{ animationDelay: '0.2s' }}>
-                                                        {liveStats.communities.map((c, i) => (
-                                                            <div key={i} className={`flex items-center gap-3 px-4 py-3 rounded-xl border transition-colors ${
-                                                                isDark ? 'bg-white/[0.02] border-white/5 hover:bg-white/[0.05]' : 'bg-black/[0.02] border-black/5 hover:bg-black/[0.04]'
-                                                            }`}>
-                                                                <img src={`/api/dashboard/community-logo/${c.chatId}`} 
-                                                                     alt={c.title} 
-                                                                     className={`w-10 h-10 rounded-full object-cover border flex-shrink-0 ${isDark ? 'border-white/5 bg-surface-800' : 'border-black/5 bg-surface-200'}`}
-                                                                     onError={(e) => { e.target.src = assetUrl('xbot-logo.png'); }}
-                                                                />
-                                                                <div className="flex-1 min-w-0">
-                                                                    <div className="flex items-center gap-2">
-                                                                        <p className={`text-sm font-bold truncate ${isDark ? 'text-surface-100' : 'text-surface-900'}`} title={c.title}>{c.title}</p>
-                                                                        {c.link && (
-                                                                            <a href={c.link} target="_blank" rel="noopener noreferrer" className="text-brand-400 hover:text-cyan-400 transition-colors flex-shrink-0">
-                                                                                <ArrowRight size={14} className="-rotate-45" />
-                                                                            </a>
-                                                                        )}
-                                                                    </div>
-                                                                    <p className={`text-[11px] mt-0.5 font-medium flex items-center ${isDark ? 'text-surface-400' : 'text-surface-500'}`}>
-                                                                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 mr-1.5 shadow-[0_0_8px_rgba(16,185,129,0.5)]"></span>
-                                                                        {t('dashboard.landing.members', { count: c.memberCount, defaultValue: `${c.memberCount} members` })}
-                                                                        <span className="mx-1.5 opacity-30">•</span>
-                                                                        {c.type === 'supergroup' ? t('dashboard.landing.supergroup', 'Supergroup') : t('dashboard.landing.group', c.type || 'Group')}
-                                                                    </p>
-                                                                </div>
-                                                            </div>
-                                                        ))}
-                                                    </div>
-                                                </div>
-                                            )}
-                                        </div>
-                                    )}
-                                    
-                                    {(liveStats?.tokens?.length > 0 || liveStats?.communities?.length > 0) && (
-                                        <div className="mt-6 text-center animate-fade-in-up" style={{ animationDelay: '0.3s' }}>
-                                            <a href="https://x.com/xlayerAi_bot" target="_blank" rel="noopener noreferrer" className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-[11px] font-bold border transition-all ${isDark ? 'bg-white/[0.02] border-white/10 hover:bg-white/[0.05] text-surface-300 hover:text-white' : 'bg-black/[0.02] border-black/10 hover:bg-black/[0.05] text-surface-600 hover:text-black'}`}>
-                                                <Sparkles size={12} className="text-brand-500" />
-                                                {t('dashboard.landing.listYourToken', 'Want to feature your token & community here? Apply on X')}
-                                                <ExternalLink size={12} className="opacity-50" />
-                                            </a>
-                                            <p className={`mt-3 text-[10px] sm:text-[11px] max-w-lg mx-auto ${isDark ? 'text-surface-400' : 'text-surface-500'}`}>
-                                                {t('dashboard.landing.autoListInstruction', 'Or simply add @XlayerAi_bot as an Admin to your Telegram Group to list it automatically.')}
-                                            </p>
-                                        </div>
-                                    )}
                                 </>
                             ) : (
                                 /* Fallback when API is not reachable */

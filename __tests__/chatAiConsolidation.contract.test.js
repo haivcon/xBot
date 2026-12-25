@@ -3,9 +3,16 @@ const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..');
 const read = relativePath => fs.readFileSync(path.join(ROOT, relativePath), 'utf8');
+const readTranslations = () => ['en', 'vi', 'zh', 'ko', 'ru', 'id', 'index']
+    .map(file => read('dashboard/xBot/src/i18n/' + file + '.js')).join('\n');
 const readSettings = () => ['NineRouterSettings.jsx', ...['shared', 'Providers', 'Combos', 'EndpointInfo', 'Usage', 'Quota', 'PoolModels'].map(name => `nineRouter/${name}.jsx`)].map(file => read(`dashboard/xBot/src/components/chat/${file}`)).join('\n');
 
 const removedFiles = [
+    'src/commands/ai.js',
+    'dashboard/xBot/src/components/chat/FloatingChat.jsx',
+    'dashboard/xBot/src/pages/user/ProfilePage.jsx',
+    'src/features/ai/onchain/treasuryTools.js',
+    'src/features/ai/onchain/tamagotchiTools.js',
     'dashboard/xBot/src/pages/user/AiTraderPage.jsx',
     'dashboard/xBot/src/components/AiTraderPanel.jsx',
     'dashboard/xBot/src/pages/user/SmartCopyPage.jsx',
@@ -52,7 +59,7 @@ describe('legacy AI and copy surfaces are retired', () => {
 
     test('AI & Chat navigation contains Chat AI only', () => {
         const sidebar = read('dashboard/xBot/src/components/layout/Sidebar.jsx');
-        const aiGroup = sidebar.match(/key: 'ai',[\s\S]*?\n\s*},\n\s*{\n\s*key: 'finance'/)?.[0] || '';
+        const aiGroup = sidebar.replace(/\r\n/g, "\n").match(/key: 'ai',[\s\S]*?\n\s*},\n\s*{\n\s*key: 'finance'/)?.[0] || '';
         const helpConstants = read('src/config/constants.js');
         const commandRegistry = read('src/services/aiChatContracts.js');
         expect(aiGroup).toContain("to: '/chat'");
@@ -95,8 +102,7 @@ describe('legacy AI and copy surfaces are retired', () => {
         expect(api).toContain("approved ? 'once' : 'deny'");
         for (const file of [
             'dashboard/xBot/src/pages/user/ChatPage.jsx',
-            'dashboard/xBot/src/components/ChatWidget.jsx',
-            'dashboard/xBot/src/components/chat/FloatingChat.jsx'
+            'dashboard/xBot/src/components/ChatWidget.jsx'
         ]) {
             expect(read(file)).toContain('onApprovalRequired: data => api.confirmAgentApproval(data)');
         }
@@ -125,7 +131,7 @@ describe('legacy AI and copy surfaces are retired', () => {
 
     test('dashboard catalog and translations do not advertise removed pages', () => {
         expect(read('dashboard/xBot/src/pages/LandingPage.jsx')).not.toMatch(/pageAiTraderDesc|pageSmartCopyDesc|AI Trader|Smart Copy/);
-        expect(read('dashboard/xBot/src/i18n/index.js')).not.toMatch(/smartCopyPage|aiTraderPage|pageAiTraderDesc|pageSmartCopyDesc|suggestCopy|suggestAutoTrading/);
+        expect(readTranslations()).not.toMatch(/smartCopyPage|aiTraderPage|pageAiTraderDesc|pageSmartCopyDesc|suggestCopy|suggestAutoTrading/);
     });
 
     test('Chat AI exposes one 9Router connection and never collects or sends upstream credentials', () => {
@@ -180,8 +186,7 @@ describe('legacy AI and copy surfaces are retired', () => {
     test('every dashboard chat surface explicitly selects 9Router and records terminal engine provenance', () => {
         for (const relativePath of [
             'dashboard/xBot/src/pages/user/ChatPage.jsx',
-            'dashboard/xBot/src/components/ChatWidget.jsx',
-            'dashboard/xBot/src/components/chat/FloatingChat.jsx'
+            'dashboard/xBot/src/components/ChatWidget.jsx'
         ]) {
             const source = read(relativePath);
             expect(source).toContain("provider: '9router'");
@@ -192,8 +197,7 @@ describe('legacy AI and copy surfaces are retired', () => {
     test('every dashboard chat surface renders non-secret 9Router engine provenance', () => {
         for (const relativePath of [
             'dashboard/xBot/src/pages/user/ChatPage.jsx',
-            'dashboard/xBot/src/components/ChatWidget.jsx',
-            'dashboard/xBot/src/components/chat/FloatingChat.jsx'
+            'dashboard/xBot/src/components/ChatWidget.jsx'
         ]) {
             const source = read(relativePath);
             expect(source).toContain('Routed by 9Router');
@@ -204,8 +208,7 @@ describe('legacy AI and copy surfaces are retired', () => {
     test('every dashboard chat surface escapes model HTML and allowlists link protocols', () => {
         for (const relativePath of [
             'dashboard/xBot/src/pages/user/ChatPage.jsx',
-            'dashboard/xBot/src/components/ChatWidget.jsx',
-            'dashboard/xBot/src/components/chat/FloatingChat.jsx'
+            'dashboard/xBot/src/components/ChatWidget.jsx'
         ]) {
             const source = read(relativePath);
             expect(source).toContain(".replace(/</g, '&lt;')");
@@ -215,7 +218,7 @@ describe('legacy AI and copy surfaces are retired', () => {
 
     test('Telegram 9Router chat uses the shared tenant runtime without provider key pools or direct fallback', () => {
         const aiHandlers = read('src/app/aiHandlers.js');
-        const aiCommand = read('src/commands/ai.js');
+        const aiCommand = read('src/app/aiRegistrations.js');
         const callbackWiring = read('index.js');
         const tenantRuntime = read('src/services/nineRouterTenantChat.js');
         const aiService = read('src/features/aiService.js');
@@ -363,7 +366,7 @@ describe('legacy AI and copy surfaces are retired', () => {
         const chatPage = read('dashboard/xBot/src/pages/user/ChatPage.jsx');
         const settings = readSettings();
         const tenantClient = read('src/services/nineRouterTenantClient.js');
-        const i18n = read('dashboard/xBot/src/i18n/index.js');
+        const i18n = readTranslations();
 
         expect(settings).toMatch(/id:\s*'endpoint'/);
         expect(settings).toMatch(/function EndpointInfo/);

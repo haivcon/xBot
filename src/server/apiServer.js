@@ -283,7 +283,7 @@ const metricLine = (name, value, labels = null) => {
     return `${name}{${labelText}} ${numeric}`;
 };
 
-function startApiServer() {
+function startApiServer({ sendGroupAlert } = {}) {
     app.set('trust proxy', getTrustedProxySetting());
     app.disable('x-powered-by');
     app.disable('etag');
@@ -384,6 +384,7 @@ function startApiServer() {
         lines.push('# TYPE process_resident_memory_bytes gauge');
         lines.push(metricLine('process_resident_memory_bytes', mem.rss));
         lines.push(renderChatMetrics());
+        lines.push(require('../services/dashboardMetrics').renderDashboardMetrics());
 
         res.setHeader('Content-Type', 'text/plain; version=0.0.4; charset=utf-8');
         res.send(lines.join('\n'));
@@ -468,7 +469,7 @@ function startApiServer() {
     });
 
     // === Dashboard Routes ===
-    app.use('/api/dashboard', express.json({ limit: BODY_LIMIT }), createDashboardRoutes());
+    app.use('/api/dashboard', express.json({ limit: BODY_LIMIT }), createDashboardRoutes({ sendGroupAlert }));
     log.child('Dashboard').info('Dashboard API routes mounted at /api/dashboard');
 
     // === Serve the XBot dashboard ===

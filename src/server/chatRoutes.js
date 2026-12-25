@@ -50,8 +50,7 @@ const CHAT_V2_READ_ONLY_TOOLS = new Set([
     'get_trader_leaderboard', 'get_trading_wallet_balance', 'get_tx_detail', 'get_tx_history',
     'get_wallet_balance', 'get_wallet_pnl', 'get_weather', 'list_favorite_pairs', 'list_price_alerts',
     'list_trading_wallets', 'lookup_contract', 'lookup_transaction', 'scan_arbitrage',
-    'scan_wallet_security', 'search_token', 'simulate_batch_swap', 'simulate_transaction',
-    'treasury_status'
+    'scan_wallet_security', 'search_token', 'simulate_batch_swap', 'simulate_transaction'
 ]);
 
 function configuredModels() {

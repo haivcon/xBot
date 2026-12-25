@@ -32,6 +32,9 @@ export default function PriceAlertsTab({ group }) {
     const toast = useToastStore();
     
     const [paTokens, setPaTokens] = useState([]);
+    const [running, setRunning] = useState(false);
+    const [targetReady, setTargetReady] = useState(null);
+    const [sending, setSending] = useState(null);
     const [paLoading, setPaLoading] = useState(false);
     const [paAdding, setPaAdding] = useState(false);
     const [paForm, setPaForm] = useState({ tokenAddress: '', tokenLabel: '', intervalSeconds: 3600, chainIndex: '196', chainShortName: 'xlayer' });
@@ -51,9 +54,11 @@ export default function PriceAlertsTab({ group }) {
         if (showLoading) setPaLoading(true);
         try {
             const r = await api.getPriceAlerts(group.chatId);
+            setRunning(Boolean(r.running));
+            setTargetReady(Boolean(r.hasTarget));
             setPaTokens(r?.tokens || []);
             setLastSynced(Date.now());
-        } catch { /* silent */ }
+        } catch (error) { if (showLoading) toast.error(error.message); }
         if (showLoading) setPaLoading(false);
     }, [group.chatId]);
 
@@ -103,11 +108,14 @@ export default function PriceAlertsTab({ group }) {
 
     const sendNow = async (tokenId) => {
         try {
-            await api.sendPriceAlertNow(group.chatId, tokenId);
+            setSending(tokenId);
+            const result = await api.sendPriceAlertNow(group.chatId, tokenId);
+            if (!result.sent) throw new Error('No messages delivered.');
+            if (result.failed) return toast.error(result.sent + ' sent, ' + result.failed + ' failed.');
             toast.success(t('dashboard.userGroups.alertSent') || 'Alert sent!');
         } catch (e) {
             toast.error(e?.message || t('dashboard.common.toastError'));
-        }
+        } finally { setSending(null); }
     };
 
     const loadTitles = async (tokenId) => {
@@ -170,6 +178,13 @@ export default function PriceAlertsTab({ group }) {
 
     return (
         <div className="space-y-4">
+            {!running && <p role="status" className="text-amber-400 text-xs">{t('dashboard.alertsOffline', 'Automatic delivery is off.')}</p>}
+            {targetReady === false && <button className="btn-secondary" onClick={async () => {
+                try {
+                    await api.setPriceAlertTarget(group.chatId, null);
+                    await loadPaData(false);
+                } catch (error) { toast.error(error.message); }
+            }}>{t('dashboard.alertsUseMain', 'Send alerts to the main chat')}</button>}
             <div className="flex items-center justify-between">
                 <p className="text-xs text-surface-200/40">{t('dashboard.userGroups.priceAlertsDesc') || 'Manage automated price alerts for this group (max 3 tokens).'}</p>
                 {lastSynced && (
@@ -220,8 +235,8 @@ export default function PriceAlertsTab({ group }) {
                                     className="px-2 py-1 rounded text-[10px] bg-cyan-500/10 text-cyan-400 hover:bg-cyan-500/20"><ImageIcon size={9} /> {t('dashboard.userGroups.manageMedia') || 'Media'}</button>
                                 <button onClick={() => loadTitles(tk.id)} title={t('dashboard.userGroups.titleManageHint') || 'Add/remove custom titles (max 44, rotate randomly). Telegram: token → 📝 Titles'}
                                     className="px-2 py-1 rounded text-[10px] bg-amber-500/10 text-amber-400 hover:bg-amber-500/20"><Tag size={9} /> {t('dashboard.userGroups.manageTitles')}</button>
-                                <button onClick={() => sendNow(tk.id)} title={t('dashboard.userGroups.sendNowHint') || 'Send price alert immediately (resets timer). Telegram: token detail → ▶ Send Now'}
-                                    className="px-2 py-1 rounded text-[10px] bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20 flex items-center gap-0.5">
+                                <button disabled={!targetReady || !running || sending !== null} onClick={() => sendNow(tk.id)} title={t('dashboard.userGroups.sendNowHint') || 'Send price alert immediately (resets timer). Telegram: token detail → ▶ Send Now'}
+                                    className="px-2 py-1 rounded text-[10px] bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20 disabled:opacity-40 flex items-center gap-0.5">
                                     <Play size={9} /> {t('dashboard.userGroups.sendNow')}
                                 </button>
                                 <button onClick={() => deletePaToken(tk.id)} title={t('dashboard.userGroups.deleteTokenHint') || 'Remove this token and all its titles/media. Telegram: /rmtoken'}

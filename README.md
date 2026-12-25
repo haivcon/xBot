@@ -63,7 +63,7 @@ npm --prefix dashboard run build
 
 | Variable | Description |
 |---|---|
-| `BOT_TOKEN` | Telegram bot token |
+| `TELEGRAM_TOKEN` | Telegram bot token |
 | `ROUTER_URL` | Private 9Router service root (without `/v1`) |
 | `ROUTER_SECRET` | Shared tenant HMAC secret (minimum 32 characters) |
 | `ROUTER_MODEL` | Default/allowed 9Router model |
@@ -98,6 +98,35 @@ only `ready`/`not_ready` status.
 API migration: clients that consumed public health diagnostics or public
 `bot-info.communities`, `bot-info.tokens`, or `bot-info.dashboardUrl` must move to
 authenticated APIs. Dashboard auth and sensitive responses are `no-store`.
+
+### Price alerts and delivery
+
+Set `PRICE_ALERT_SCHEDULER_ENABLED=true` on the bot instance responsible for delivery.
+Only run one delivery instance per database. The default is off. The safe wrapper enables
+alerts independently of transaction execution. Review existing active alerts before starting
+the scheduler because it now evaluates individual price thresholds too.
+
+- In **Alerts**, users can request a one-time Telegram notification when the chosen USD price threshold is reached. Each account can have five active alerts. The user must have started the bot for private delivery.
+- In **My Groups**, group admins manage recurring reports. Select a destination in Telegram or enable delivery to the main chat from that group's price alerts tab. **Send Now** waits for the delivery result.
+- The owner view manages group reports. Switch to user view for personal thresholds. Old records with a placeholder chat ID have no valid destination. Review and recreate those alerts for a real group before removing the old records.
+
+The loopback-only `/metrics` endpoint provides `dashboard_operations_total` by operation and
+HTTP outcome for selected authenticated actions. These process-local counters reset on
+restart. They do not collect wallet addresses, user IDs, message contents or individual visits.
+
+### SQLite and Docker upgrades
+
+Running Node directly still uses `banmao.db` in the process working directory unless
+`XBOT_DB_PATH` is set. The container listens on port 3000. Compose publishes to
+`127.0.0.1` by default and mounts the named volume at `/app/storage`. The database
+inside the container is `/app/storage/banmao.db`. Bundled JavaScript data is under `/app/data`.
+
+**Before replacing an older container**, stop writes and back up the existing database
+and any matching SQLite sidecar files. Check the old container's `/app/banmao.db`
+as well as any previously configured database path. Retain the old container until you
+verify the backup. Restore to an empty volume at the new database path, verify row counts
+and restart once to check persistence. Never overwrite an existing database with an empty file.
+Changing the volume mount alone cannot migrate the previous container's writable layer.
 
 ## Testing
 

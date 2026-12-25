@@ -1518,6 +1518,7 @@ const {
 } = checkinAdminActions;
 
 const priceAlerts = createPriceAlerts({
+    pollThresholds: require('./src/features/thresholdAlerts').createThresholdPoller(bot),
     t,
     defaultLang,
     getLang,
@@ -1668,48 +1669,9 @@ function startTelegramBot() {
         await bot.answerCallbackQuery(ctx.queryId);
     });
 
-    // 'gas_refresh' — refresh button in /gas command
-    cbRouter.on('gas_refresh', async (query, _params, ctx) => {
-        try {
-            const gasCmd = require('./src/commands/gas');
-            const syntheticMsg = {
-                chat: query.message?.chat,
-                from: query.from,
-                message_id: query.message?.message_id,
-                text: '/gas'
-            };
-            // Delete old message and re-run
-            if (query.message?.chat?.id && query.message?.message_id) {
-                bot.deleteMessage(query.message.chat.id, query.message.message_id).catch(() => {});
-            }
-            await gasCmd.handler(syntheticMsg, ['/gas', '']);
-            await bot.answerCallbackQuery(ctx.queryId);
-        } catch (err) {
-            log.child('GasRefresh').error(`Error: ${err.message}`);
-            await bot.answerCallbackQuery(ctx.queryId, { text: '❌ Error', show_alert: false });
-        }
-    });
-
-    // 'portfolio_refresh:*' — refresh button in /portfolio command
-    cbRouter.onPrefix('portfolio_refresh:', async (query, params, ctx) => {
-        try {
-            const portfolioCmd = require('./src/commands/portfolio');
-            const address = params; // params = address after 'portfolio_refresh:'
-            const syntheticMsg = {
-                chat: query.message?.chat,
-                from: query.from,
-                message_id: query.message?.message_id,
-                text: `/portfolio ${address}`
-            };
-            if (query.message?.chat?.id && query.message?.message_id) {
-                bot.deleteMessage(query.message.chat.id, query.message.message_id).catch(() => {});
-            }
-            await portfolioCmd.handler(syntheticMsg, [`/portfolio ${address}`, address]);
-            await bot.answerCallbackQuery(ctx.queryId);
-        } catch (err) {
-            log.child('PortfolioRefresh').error(`Error: ${err.message}`);
-            await bot.answerCallbackQuery(ctx.queryId, { text: '❌ Error', show_alert: false });
-        }
+    require('./src/bot/handlers/marketRefresh')({
+        cbRouter, bot, db, getLang, t, sendReply, buildCloseKeyboard, shortenAddress,
+        enforceBanForMessage, enforceOwnerCommandLimit, log
     });
 
     // 'donatecm_clear' — clear community donation
@@ -3702,7 +3664,7 @@ async function main() {
         }
 
         // Bước 3: Bật transport sau migration, recovery và ingress guard.
-        startApiServer();
+        startApiServer({ sendGroupAlert: priceAlerts.deliverGroupAlert });
         await startTelegramTransport();
         readinessRuntime.markTelegramIngressReady();
         if (!isExecutionDisabled()) {
